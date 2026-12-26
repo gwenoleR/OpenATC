@@ -9,6 +9,22 @@ This repository contains all CAD files, 3D-printable parts, LinuxCNC configurati
 
 ---
 
+## 🆕 Modular version
+
+![OpenATC modular, two pockets](media/renders/openatc-modular.png)
+
+This fork adds a modular, one-piece version of the tool changer: bases that slide into each other, an infrared sensor that checks every
+pick-up and drop, a tool setter, dust covers and status LEDs. The mechanism of each pocket is the original OpenATC, unchanged.
+
+> ⚠️ **Status: CAD and simulation only.** Nothing in this modular version has been printed, wired or run on a machine yet.
+
+- [What it is, parts, printing and assembly](docs/modular.md)
+- [Macros for FluidNC and LinuxCNC](cnc-config/README.md)
+- [Parts list](hardware/bom/openatc_modular_bom.md)
+- [Video of a tool change](media/animations/openatc-modular-tool-change.mp4) (animation made from the CAD model)
+
+---
+
 ## ✨ Features
 
 - 🧩 **Modular tool holders** – add as many as you like  

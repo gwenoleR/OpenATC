@@ -1,0 +1,133 @@
+# Tool change macros for OpenATC modular
+
+One sequence for FluidNC and LinuxCNC. The number of pockets is a single setting (`pockets`).
+
+**Status: simulated only.** `tests/simulate.py` replays the macros on a simple machine model written for this
+project, not on the real firmwares. Nothing has run on a machine yet. Start without a cutter, hand on the emergency stop.
+
+- `fluidnc/openatc_change.nc`: the source. Fill in the settings, then set `configured` to 1.
+- `linuxcnc/openatc_change.ngc`: generated from the FluidNC file by `tests/derive_linuxcnc.py`.
+
+The other files in `linuxcnc/` are the original OpenATC macros. The new one replaces them: do not mix them.
+
+## What it does
+
+1. Stops the spindle and waits `spindle_stop` seconds before going near anything. Measure this time on your spindle, from full speed.
+2. Checks that the beam is clear, then that the spindle is empty or loaded, as the tool number says. A tool of the row is checked
+   above its own pocket, on the way. A spindle declared empty is checked above the funnel of the head: a forgotten tool hits nothing there.
+3. Puts the tool away, rises 6 mm above the beam and checks that the nut is gone (one retry). No sideways move.
+4. Takes the new tool, rises to the same height and checks that the nut is there, then 10 mm higher that the beam is clear again:
+   a nut caught on a thread hangs lower and still cuts it.
+5. Checks that the tool setter contact is closed, then measures the tool length. The first tool measured is the reference.
+   No cutter in the nut: the setter is never reached and the machine stops.
+
+**Which tool is in the spindle?** Controllers forget it at power-up. FluidNC then reports an unknown tool: the macro stops
+before any move and asks for `M61 Qn` (n = tool number, 0 = empty spindle). LinuxCNC reports 0. So on both, the first change after
+power-up, and the change after an interrupted one, pause until you confirm the tool shown. The beam catches a tool left in a
+spindle declared empty, and the reverse, before any pocket is approached. It cannot tell tool 1 from tool 2: look at the number.
+In FluidNC, clear the alarm first, then send `M61`: a reset erases it. Never put `M61` in a startup macro.
+
+Any failed check stops the machine at safe height, spindle off. Tools numbered above `pockets` are changed by hand.
+`T0` puts the tool away. With `sensor` at 0, the operator confirms each step.
+
+## Calibration
+
+- **Pockets:** with the bare spindle nose, find the centre of the first and of the last pocket (`p1_x/y`, `pn_x/y`). The others are
+  placed between them, so dovetail play, plastic shrinkage and a slightly skewed row are taken up. After adding a pocket, measure the
+  new last one: the macro stops if the two points do not fit the number of pockets (2 mm allowed per joint).
+- **Funnel:** `well_x/y` go from pocket 1 to the funnel of the head cover. The values given are for a row along +X with the head
+  on the left; turn both with the row. Check by hand that a tool goes down there without touching anything (cutters up to 20 mm).
+- **Beam:** put the bare nose over the beam (above a pocket, 13.5 mm beside the row axis), lower it slowly until the
+  input changes: this Z is `z_beam`.
+- **Spindle shape:** the head and the end cap are 24 mm higher than the pockets, 50 mm from the axis of the nearest one. Within that
+  radius anything goes. Beyond it (Z carriage, dust shoe), stay at least 45 mm above the spindle nose.
+- **Tool setter:** its button is 115 mm above the table. `setter_travel` must stop above the point where a nut without cutter would touch the button.
+
+## Presence sensor
+
+One infrared break-beam pair along the whole row, 5 mm type in 20 x 10 x 8 mm housings, for example Adafruit 2168: 3.3 V receiver with
+open-collector output, so it connects directly to a 3.3 V input. GPIO 34-39 need an external 10 kOhm pull-up to 3.3 V. Feed the emitter
+with 5 V: the range is given as about 50 cm, which covers 4 pockets on paper (465 mm). Use a stronger through-beam sensor beyond.
+
+The beam runs 13.5 mm beside the pocket axis and 7 mm above the parked nuts. Parked collets (radius 10.5 mm) and shanks do not reach
+it, a nut on the spindle does. So **it does not see the cutter**: a missing cutter is found by the tool setter, a broken tip only shows as
+a length change. Dust on a window or a sensor without power reads as "cut" or "clear" for ever: both stop the machine.
+The sensors drop into the hollow posts from the top, their cables go down inside, then under the back edge to the left end.
+The head and the end cap are 114 mm high: `z_safe` must bring the longest cutter above them and above the button (115 mm).
+
+## Covers
+
+One cover per pocket, one for the head, one for the end cap. They clip by hand on the feet and hide the table screws, the button and the
+cables. Adding a pocket adds one cover. Pull them straight up, with no tool in the spindle. Close the windows of the posts with clear
+tape before putting the covers on. Print the covers upside down, without supports. The mouth of the pockets stays open: chips can fall into the parked nuts. Clean them before each job.
+
+## Tool setter
+
+One stainless push button, 16 mm, flat head, momentary, with NO and NC snap contacts (about 3 mm of travel, 4 to 7 N). The cutter presses
+its head. No other part: it is held by its own M16 nut in the turret of the head.
+
+- Cut out the 0.3 mm skin left in the hole for printing.
+- Wire the **NC** contact (C and NC) to GND. A cut wire then reads as "touched" and stops the machine before the descent.
+  Shielded cable, away from the spindle cable. Use a 1 kOhm pull-up to 3.3 V: these contacts do not like very small currents.
+- Only 1 to 2 mm remain after the contact opens. Keep the approach at 150 mm/min or less. If the contact stays stuck closed, the
+  cutter is pushed into the button until `setter_travel`: press the button by hand once at power-up and look at the input.
+- The macro takes two slow readings and stops if they differ by more than `setter_tol` (0.1 mm).
+- The repeatability has not been measured. Before trusting it: 20 measurements of the same cutter, turning the spindle by hand between them.
+  If they spread by more than 0.05 mm, the part to improve is the guiding of the head.
+
+## Status LEDs
+
+Three 5 mm LEDs in front of the button. They drop into the holder of the head from the top, their domes stick out of the cover. Each one closes
+its own hole, so no dust gets in; a drop of glue on the legs holds it.
+
+| LED | Meaning | Wiring |
+|---|---|---|
+| Green | the block has power | 5 V, 1 kOhm, LED, GND |
+| Blue | the button of the tool setter is pressed | 5 V, 1 kOhm, LED, **NO** contact of the button (C stays on GND) |
+| Amber | off: nothing. Steady: tool change in progress. Blinking: the macro has stopped on an error | one output of the board, 330 Ohm, LED, GND |
+
+The blinking is made by the PWM of the ESP32 itself (2 Hz, 50 %), so it goes on after the macro has stopped. Reset the controller, or start a new
+change, to end it. It covers the errors found by this macro, not the other alarms (limit switches...). Set `lamp` to -1 if there is no output left.
+
+## FluidNC
+
+Copy the file to the SD card. Example, to be adapted to your pins and spindle:
+
+```yaml
+probe:
+  toolsetter_pin: gpio.36:high     # example. Contact to GND, 1 kOhm pull-up to 3.3 V: high = open = touched.
+                                   # A clip-on Z probe can stay on `pin`: either one triggers.
+user_inputs:
+  digital0_pin: gpio.35      # GPIO 34-39 have no internal pull-up
+user_outputs:                # only for the amber LED, see `lamp`
+  analog0_pin: gpio.21
+  analog0_hz: 2              # Q50 = blinking twice a second, Q100 = steady
+
+10V:
+  output_pin: gpio.2
+  forward_pin: gpio.17
+  reverse_pin: gpio.22
+  speed_map: 0=0.000% 24000=100.000%   # required: the default never goes below 30 %
+  spinup_ms: 5000            # time from 0 to full speed: put yours
+  spindown_ms: 8000          # time from full speed to 0: put yours
+  off_on_alarm: true
+  m6_macro: $SD/Run=openatc_change.nc
+```
+
+Keep both delays: without them a job starts cutting before the spindle is up to speed. FluidNC scales them with the speed change,
+so they add only about 0.1 to 0.3 s to each step at the low speeds of a tool change.
+
+## LinuxCNC
+
+Option: `lamp` is a `motion.analog-out-NN`; connect it to a `pwmgen` in HAL (2 Hz).
+
+Put the file in a folder of `SUBROUTINE_PATH`, wire the sensor to `motion.digital-in-00`, the tool setter to `motion.probe-input` (true when open), add the tools to the tool table, then:
+
+```ini
+[RS274NGC]
+REMAP=M6 modalgroup=6 ngc=openatc_change
+```
+
+## License
+
+MIT, like OpenATC. Sequence and default values come from the original LinuxCNC macros by sn3ro.

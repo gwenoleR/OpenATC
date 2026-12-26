@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>OpenATC modular 3D</title>
+<meta name="viewport" content="width=device-width">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#123c44;--ink:#f3f7f5;--new:#ff9540;--deep:#0b2b31;--soft:#b5cdcc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Barlow,system-ui,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 300px;overflow:hidden}
+#view{position:relative;height:100%;min-height:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-3px}
+h1{font-size:30px;line-height:1.05;font-weight:600;margin:0 0 4px}
+header{position:absolute;left:20px;top:18px;pointer-events:none;max-width:calc(100% - 40px)}
+header p,small{margin:0;color:var(--soft)}
+#info{position:absolute;left:20px;bottom:16px;right:20px;margin:0;pointer-events:none;min-height:1.4em}
+aside{background:var(--deep);padding:18px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+label{display:block;font-weight:500}label b{float:right;font-weight:600}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--new)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{min-height:44px;border:0;border-radius:6px;background:#1c515b;color:var(--ink);font:500 16px Barlow,system-ui,sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:var(--new);color:#2a1400}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+ul{list-style:none;margin:0;padding:0}
+li label{display:flex;align-items:center;gap:10px;min-height:36px;cursor:pointer;font-weight:400}
+li input{width:18px;height:18px;accent-color:var(--new);flex:none}
+i{width:14px;height:14px;border-radius:3px;flex:none}
+@media(max-width:640px){body{grid-template:minmax(0,1fr) minmax(0,42%)/minmax(0,1fr)}h1{font-size:24px}ul{columns:2}aside{gap:10px;padding:12px 16px}}
+</style></head><body>
+<div id="view"><header><h1>OpenATC modular</h1><p>One block. New parts in orange, infrared beam in red</p></header>
+<canvas id="c" tabindex="0" aria-label="3D assembly, drag to turn"></canvas><p id="info" role="status">Loading the parts…</p></div>
+<aside>
+<label for="n">Pockets <b id="nv">2</b><input id="n" type="range" min="1" max="6" value="2"></label>
+<label for="e">Explode <b id="ev">0 %</b><input id="e" type="range" min="0" max="100" value="0"></label>
+<div class="row"><button id="cut" aria-pressed="false">Section</button><button id="reset">Reset view</button><button id="top">Top</button><button id="front">Front</button></div>
+<div class="row"><button id="alarm" aria-pressed="false" style="grid-column:1/-1">Simulate an alarm</button></div>
+<ul id="parts"></ul>
+<small>Drag to turn, wheel or pinch to zoom, right click or two fingers to move. Springs, sensor, LEDs and beam are simplified. Screws are not drawn. CAD model, nothing has been printed yet.</small>
+</aside>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>{
+const $=i=>document.getElementById(i), PITCH=100, BEAM=106, BY=13.5, SX=-83;
+// id, name, colour, vertical offset in the exploded view (mm)
+const PARTS=[
+ ['capots','Dust covers (new)','#ffc08a',480],
+ ['embase','Interlocking bases (new)','#ff9540',0],
+ ['bouts','Head and end cap (new)','#ffb066',0],
+ ['capteur','Infrared sensor and beam','#ff4d4d',0],
+ ['palpeur','Tool setter: push button and its nut','#dfe6ea',0],
+ ['led','Status LEDs','#ffb000',0],
+ ['tpu','TPU shock absorbers','#c04bd0',22],
+ ['corpsBas','Bottom main body','#8fa3ad',45],
+ ['capotBas','Base bottom cover','#d5dbdc',90],
+ ['ressorts','Springs','#e8d27a',150],
+ ['circlip','Circlip','#55656c',70],
+ ['rondelle','Washer','#55656c',165],
+ ['corpsHaut','Top main body','#a9bac0',185],
+ ['porte','Nut holder','#6fb7d6',270],
+ ['capotHaut','Body top cover','#e9eded',310],
+ ['ecrou','ER20 nut','#3f7fb5',360]];
+const view=$('view'), info=$('info');
+const start=()=>{
+ const r=new THREE.WebGLRenderer({canvas:$('c'),antialias:true}); r.setPixelRatio(Math.min(devicePixelRatio,2)); r.localClippingEnabled=true;
+ const scene=new THREE.Scene(); scene.background=new THREE.Color('#123c44');
+ const cam=new THREE.PerspectiveCamera(32,1,5,6000); cam.up.set(0,0,1);
+ const ctl=new THREE.OrbitControls(cam,r.domElement);
+ const sky=new THREE.HemisphereLight('#ffffff','#6f8388',.7);sky.position.set(0,0,1);scene.add(sky);
+ const sun=new THREE.DirectionalLight('#ffffff',.65); cam.add(sun); sun.position.set(-150,220,100); scene.add(cam);
+ const plane=new THREE.Plane(new THREE.Vector3(0,1,0),0), geo={}, mat={}, line=new THREE.LineBasicMaterial({color:'#17323a',transparent:true,opacity:.55});
+ for(const [id,,c] of PARTS) mat[id]=new THREE.MeshStandardMaterial({color:c,roughness:.65,metalness:id==='ecrou'||id==='ressorts'||id==='palpeur'?.25:0,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+ const back={};for(const [id,,c] of PARTS)back[id]=new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(.82),side:THREE.BackSide});
+ const LEDS=['#2fe06a','#ffb000','#4aa0ff'], glow=LEDS.map(color=>new THREE.MeshBasicMaterial({color}));
+ const hidden=new Set(); let root=new THREE.Group(), want=0, blink=0; scene.add(root);
+ const draw=()=>{ if(!want) want=requestAnimationFrame(()=>{want=0;r.render(scene,cam)}) };
+ const dec=(s,T)=>new T(Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer);
+ const mm=a=>Float32Array.from(a,x=>x/100);
+ const spring=(z0,z1,R=14.2,w=.8,k=4)=>{const p=[];for(let i=0;i<=160;i++){const t=i/160,a=t*Math.PI*2*k;p.push(new THREE.Vector3(R*Math.cos(a),R*Math.sin(a),z0+w+(z1-z0-2*w)*t))}return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p),200,w,8)};
+ const add=(g,id,geom,x,z,turn,edges,y)=>{const m=new THREE.Mesh(geom,mat[id]);m.position.set(x,y||0,z);m.rotation.z=turn||0;m.userData.id=id;m.visible=!hidden.has(id);
+  m.add(new THREE.Mesh(geom,back[id]));if(edges)m.add(new THREE.LineSegments(edges,line));g.add(m);return m};
+ // x of the first pocket, so that the whole block is centred
+ const first=n=>37-(n-1)*PITCH/2;
+ const build=()=>{const n=+$('n').value,e=$('e').value/100;scene.remove(root);root=new THREE.Group();
+  const x0=first(n);
+  for(let i=0;i<n;i++){const x=x0+i*(PITCH+e*30)-e*15*(n-1);
+   for(const [id,,,up] of PARTS){ if(id==='tpu')for(let k=0;k<8;k++)add(root,id,geo.tpu.g,x,up*e,k*Math.PI/4);
+     else if(geo[id])add(root,id,geo[id].g,x,up*e,0,geo[id].l) }
+   add(root,'capots',geo.cPoste.g,x,480*e,0,geo.cPoste.l);add(root,'ressorts',geo.s1,x,150*e); add(root,'ressorts',geo.s2,x,235*e);}
+  const gap=e*(15*(n-1)+40), xl=x0-PITCH/2-gap, xr=x0+(n-.5)*PITCH+gap, xs=xl+SX, el=xl-64, er=xr+22.5;
+  add(root,'bouts',geo.tete.g,xl,0,0,geo.tete.l); add(root,'bouts',geo.embout.g,xr,0,0,geo.embout.l);
+  add(root,'capots',geo.cTete.g,xl,250*e,0,geo.cTete.l);add(root,'capots',geo.cEmbout.g,xr,250*e,0,geo.cEmbout.l);
+  for(const [k,id,up] of [['bouton','palpeur',90],['ecrouM16','palpeur',40]])add(root,id,geo[k].g,xs,up*e,0,geo[k].l);
+  LEDS.forEach((c,i)=>{const x=xs+(i-1)*10; add(root,'led',geo.led,x,60*e,0,0,-20.5).material=glow[i]; add(root,'led',geo.spot,x,60*e,0,0,-20.5).material=glow[i]});
+  add(root,'capteur',geo.eye,el+6.6-e*25,0,0,0,BY);add(root,'capteur',geo.eye,er-6.6+e*25,0,0,0,BY);
+  if(!e)add(root,'capteur',new THREE.CylinderGeometry(1.2,1.2,er-el-28,16).rotateZ(Math.PI/2).translate(0,0,BEAM),(el+er)/2,0,0,0,BY);
+   scene.add(root);$('nv').textContent=n;$('ev').textContent=$('e').value+' %';
+  info.textContent=n+(n>1?' pockets, ':' pocket, ')+Math.round((n*PITCH+150)/10)+' cm long, with covers, tool setter and sensor';draw()};
+ const look=(dx,dy,dz)=>{const e=$('e').value/100,w=(+$('n').value)*PITCH*(1+.3*e)+150+130*e,h=138+460*e,z=h/2-5;
+  const d=Math.max(h*1.65+w*.22,w/Math.max(cam.aspect,.4)*1.12,170)/(2*Math.tan(cam.fov*Math.PI/360))+70+w*.2;
+  ctl.target.set(0,0,z);cam.position.set(0,0,z).add(new THREE.Vector3(dx,dy,dz).normalize().multiplyScalar(d));ctl.update();draw()};
+ const home=()=>look(-.55,-1,.55);
+ ctl.addEventListener('change',draw);
+ new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}).observe(view);
+ $('parts').innerHTML=PARTS.map(([id,t,c])=>`<li><label><input type="checkbox" id="p-${id}" checked><i style="background:${c}"></i>${t}</label></li>`).join('');
+ $('parts').addEventListener('change',ev=>{const id=ev.target.id.slice(2);ev.target.checked?hidden.delete(id):hidden.add(id);root.traverse(m=>{if(m.userData.id)m.visible=!hidden.has(m.userData.id)});draw()});
+ $('n').addEventListener('input',()=>{build();home()});$('e').addEventListener('input',()=>{build();home()});
+ $('cut').addEventListener('click',ev=>{const on=ev.currentTarget.getAttribute('aria-pressed')!=='true';ev.currentTarget.setAttribute('aria-pressed',on);
+  for(const m of[...Object.values(mat),...Object.values(back),...glow,line]){m.clippingPlanes=on?[plane]:null;m.needsUpdate=true}
+  on?look(-.15,-1,.25):home()});
+ const amber=on=>glow[1].color.set(on?'#ffb000':'#5a4520'); amber(false); glow[2].color.set('#24466b');
+ $('alarm').addEventListener('click',ev=>{const o=!blink;ev.currentTarget.setAttribute('aria-pressed',o);clearInterval(blink);blink=0;
+  if(o){let k=1;amber(true);blink=setInterval(()=>{k^=1;amber(k);draw()},250)}else amber(false);draw()});
+ $('reset').addEventListener('click',home);$('top').addEventListener('click',()=>look(0,-.001,1));$('front').addEventListener('click',()=>look(0,-1,0));
+ fetch('parts.json').then(x=>{if(!x.ok)throw Error(x.status);return x.json()}).then(a=>{
+  for(const p of a){const g=new THREE.BufferGeometry(),l=new THREE.BufferGeometry();
+   g.setAttribute('position',new THREE.BufferAttribute(mm(dec(p.v,Int16Array)),3));g.setAttribute('normal',new THREE.BufferAttribute(dec(p.n,Int8Array),3,true));g.setIndex(new THREE.BufferAttribute(dec(p.f,Uint16Array),1));
+   l.setAttribute('position',new THREE.BufferAttribute(mm(dec(p.l,Int16Array)),3));geo[p.id]={g,l}}
+  geo.s1=spring(31,48);geo.s2=spring(54,74);geo.led=new THREE.CylinderGeometry(2.5,2.5,6.1,20).rotateX(Math.PI/2).translate(0,0,109.65);{const d=new THREE.SphereGeometry(2.5,20,10,0,Math.PI*2,0,Math.PI/2).rotateX(Math.PI/2).translate(0,0,112.7);geo.spot=d}
+  geo.eye=new THREE.BoxGeometry(8,10,20).translate(0,0,BEAM-4.5);
+  build();home();
+ }).catch(()=>{info.textContent='The parts could not be loaded. Serve this folder over HTTP, then reload.'});
+};
+try{start()}catch(e){info.textContent='The 3D view cannot start in this browser (no WebGL).'}
+}</script></body></html>
