@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Build OpenATC modular</title>
+<meta name="claude:search" content="Build guide for the OpenATC modular tool changer: parts to print with STL and STEP files, parts to buy, assembly in eight steps and how to change the design.">
+<meta name="description" content="Build guide for the OpenATC modular tool changer: parts to print with STL and STEP files, parts to buy, assembly in eight steps and how to change the design.">
+<meta name="viewport" content="width=device-width">
+<meta property="og:title" content="Build OpenATC modular">
+<meta property="og:description" content="Build guide for the OpenATC modular tool changer: parts to print with STL and STEP files, parts to buy, assembly in eight steps and how to change the design.">
+<link rel="alternate" hreflang="en" href="build.html">
+<link rel="alternate" hreflang="fr" href="fr/build.html">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="notice">CAD and simulation only. Nothing has been printed, wired or run on a machine yet.</div>
+<header class="nav"><div><a class="logo" href="index.html">OpenATC modular</a><nav aria-label="Site"><a href="build.html" aria-current=page>Build</a><a href="setup.html">Set up</a><a href="viewer/index.html">3D view</a><a href="https://github.com/gwenoleR/OpenATC">GitHub</a></nav><details class="lang"><summary aria-label="Language: English"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>EN</summary><div><a href="build.html" lang="en" hreflang="en" aria-current="true">English</a><a href="fr/build.html" lang="fr" hreflang="fr">Français</a></div></details></div></header>
+<main id="main">
+
+<section class="band teal"><h1>Build it</h1><p>A row is one head, one base per pocket and one end cap. It is 15 cm long plus 10 cm per pocket.</p>
+<nav class="toc" aria-label="On this page"><a href="#print">Print</a><a href="#buy">Buy</a><a href="#pocket">Inside a pocket</a><a href="#assemble">Assemble</a><a href="#design">Change the design</a></nav></section>
+
+<section class="band doc" id="print"><h2>Print the new parts</h2>
+<p>PETG, no supports. Print the feet as drawn and the covers upside down. The masses are for solid plastic, so yours will be lower.</p>
+<table class="stack"><thead><tr><th>Part</th><th>Quantity</th><th>Mass</th><th>Files</th></tr></thead><tbody>
+<tr><td>Dovetail test coupon</td><td>1, print it first</td><td>7 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Dovetail-test-coupon.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Dovetail-test-coupon.step">STEP</a></td></tr>
+<tr><td>Modular base</td><td>1 per pocket</td><td>70 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Modular-Base-holder.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Modular-Base-holder.step">STEP</a></td></tr>
+<tr><td>Pocket cover</td><td>1 per pocket</td><td>67 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Cover-pocket.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Cover-pocket.step">STEP</a></td></tr>
+<tr><td>Head</td><td>1</td><td>206 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Head-left.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Head-left.step">STEP</a></td></tr>
+<tr><td>Head cover</td><td>1</td><td>116 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Cover-head.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Cover-head.step">STEP</a></td></tr>
+<tr><td>End cap</td><td>1</td><td>69 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-End-cap-right.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-End-cap-right.step">STEP</a></td></tr>
+<tr><td>End cap cover</td><td>1</td><td>57 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Cover-end-cap.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Cover-end-cap.step">STEP</a></td></tr>
+</tbody></table>
+<p style="margin-top:1em">Each pocket also needs the <a href="https://github.com/gwenoleR/OpenATC/tree/main/hardware/step">original OpenATC parts</a>, listed below. The modular base replaces <code>OpenATC-Base-holder</code>.</p></section>
+
+<section class="band doc" id="buy"><h2>Parts to buy</h2>
+<p>Nothing has been built with this list yet. Check the sizes against the CAD files before you order.</p>
+<div class="two top"><div><h3>For each pocket</h3><ul>
+<li>1 external circlip, 24 mm, DIN 471</li>
+<li>7 pan head self-tapping screws, 4 x 14 mm</li>
+<li>2 compression springs, 30 mm outside, 1.6 mm wire, 25 mm free length</li>
+<li>1 washer, 25 x 36 mm. It is in the CAD files but not in the original parts list</li>
+<li>4 M6 socket head screws, to the table</li>
+<li>1 ER20 nut and 1 collet for each tool</li></ul></div>
+<div><h3>Once per row</h3><ul>
+<li>6 M6 socket head screws, to the table</li>
+<li>1 infrared break-beam pair, 5 mm, in 20 x 10 x 8 mm housings, 3.3 V open-collector receiver, for example Adafruit 2168</li>
+<li>1 stainless push button, 16 mm, M16 x 1, flat head, momentary, NO and NC snap contacts, with its nut</li>
+<li>3 LEDs, 5 mm: green, amber, blue</li>
+<li>Resistors: 3 x 1 kOhm, 1 x 10 kOhm, 1 x 330 Ohm</li>
+<li>Shielded 2-wire cable for the button, thin 3-wire cable for the sensor</li></ul></div></div></section>
+
+<section class="band doc" id="pocket"><h2>Inside a pocket</h2>
+<div class="two top"><div class="parts"><img src="assets/pocket-exploded.jpg" width="600" height="1575" alt="Exploded view of one pocket"><span style="top:7%">ER20 nut</span><span style="top:19%">Body top cover</span><span style="top:27%">Nut holder</span><span style="top:36%">Top spring</span><span style="top:47%">Top main body</span><span style="top:57.5%">Bottom spring, washer, circlip</span><span style="top:68%">Base bottom cover</span><span style="top:80%">Bottom main body</span><span style="top:85.5%">8 TPU shock absorbers</span><span style="top:92%">Modular base (new)</span></div>
+<dl class="defs">
+<dt>Nut holder</dt><dd>Turns the nut and slides in the top main body.</dd>
+<dt>Top spring</dt><dd>Lets the nut give way, then follow the thread. Without it the nut could cross-thread.</dd>
+<dt>Top and bottom main bodies</dt><dd>They carry the dogs that stop the nut. The top one turns with the spindle, the bottom one barely moves.</dd>
+<dt>Bottom spring</dt><dd>Keeps the dogs apart until the spindle plunges. Without it, nothing builds up speed and nothing gets tight.</dd>
+<dt>Circlip</dt><dd>Keeps the bottom spring from pushing the top body out when the spindle rises.</dd>
+<dt>Shock absorbers</dt><dd>Eight TPU blocks that take the shock of the stop.</dd>
+</dl></div>
+<p>The original project has no assembly notes. These roles are read from its CAD files and macros. You can take the parts apart in the <a href="viewer/index.html">3D view</a>.</p></section>
+
+<section class="band doc" id="assemble"><h2>Assemble the row</h2><ol>
+<li>Print the coupon. Its two halves must slide together by hand without play. If not, change <code>GAP</code> in <code>openatc_modular.py</code>.</li>
+<li>Build each pocket as for OpenATC, on a modular base.</li>
+<li>Cut out the thin skin left in the button hole of the head, then fit the button with its nut.</li>
+<li>Drop the infrared receiver into the post of the head and the emitter into the post of the end cap. Bring the cables down inside the posts, then under the back edge of the bases to the head.</li>
+<li>Slide the head, the bases and the end cap together from above, then screw everything to the table.</li>
+<li>Close the windows of the posts with clear tape. Drop the LEDs into their holder and <a href="setup.html#wiring">do the wiring</a>.</li>
+<li>Clip the covers on by hand.</li>
+<li><a href="setup.html#calibrate">Calibrate</a>, then make the first tests without a cutter, hand on the emergency stop.</li></ol>
+<h3>Add a pocket later</h3>
+<p>Take the end cap off, slide a base in and put the end cap back. Change the number of pockets in the macro, then measure the position of the new last pocket.</p></section>
+
+<section class="band doc" id="design"><h2>Change the design</h2>
+<p>All the new parts are described in one Python file, for <a href="https://github.com/CadQuery/cadquery">CadQuery</a>. The STEP and STL files come from it. From the root of the repository:</p>
+<pre><code>python hardware/cad/modular/openatc_modular.py hardware/step output</code></pre>
+<p>The <a href="https://github.com/gwenoleR/OpenATC/tree/main/hardware/cad/modular">same folder</a> has a native, parametric model for SolidCraft.</p></section>
+
+</main>
+<footer><div>
+<p>OpenATC is an original design by <a href="https://github.com/sn3ro/OpenATC">sn3ro</a>. This is a modular fork of it.</p>
+<p><a href="https://github.com/gwenoleR/OpenATC/blob/main/LICENSE">MIT License</a>, copyright 2025 sn3ro. You build and use it at your own risk.</p>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>

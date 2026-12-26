@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>OpenATC modulaire</title>
+<meta name="claude:search" content="Un changeur d'outil automatique open source pour fraiseuses CNC de loisir à broche ER20 : postes imprimés en 3D qui s'emboîtent, un seul capteur infrarouge et un palpeur intégré.">
+<meta name="description" content="Un changeur d'outil automatique open source pour fraiseuses CNC de loisir à broche ER20 : postes imprimés en 3D qui s'emboîtent, un seul capteur infrarouge et un palpeur intégré.">
+<meta name="viewport" content="width=device-width">
+<meta property="og:title" content="OpenATC modulaire">
+<meta property="og:description" content="Un changeur d'outil automatique open source pour fraiseuses CNC de loisir à broche ER20 : postes imprimés en 3D qui s'emboîtent, un seul capteur infrarouge et un palpeur intégré.">
+<link rel="alternate" hreflang="en" href="../index.html">
+<link rel="alternate" hreflang="fr" href="index.html">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="notice">CAO et simulation seulement. Rien n'a encore été imprimé, câblé ni essayé sur une machine.</div>
+<header class="nav"><div><a class="logo" href="index.html">OpenATC modulaire</a><nav aria-label="Site"><a href="build.html">Montage</a><a href="setup.html">Réglages</a><a href="../viewer/index.html#fr">Vue 3D</a><a href="https://github.com/gwenoleR/OpenATC">GitHub</a></nav><details class="lang"><summary aria-label="Langue : français"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>FR</summary><div><a href="../index.html" lang="en" hreflang="en">English</a><a href="index.html" lang="fr" hreflang="fr" aria-current="true">Français</a></div></details></div></header>
+<main id="main">
+
+<section class="band teal hero">
+<div class="txt"><h1>Un changeur d'outil qui s'agrandit poste par poste</h1>
+<p>OpenATC change les outils ER20 d'une CNC de loisir, avec des pièces imprimées en 3D et de la visserie courante. Cette version modulaire ajoute des postes qui s'emboîtent, un capteur qui contrôle chaque changement et un palpeur.</p></div>
+<div id="stage"></div>
+<div class="bar"><div class="step" role="group" aria-label="Nombre de postes"><button id="less" type="button" aria-label="Retirer un poste">&minus;</button><output id="count">2 postes</output><button id="more" type="button" aria-label="Ajouter un poste">+</button></div>
+<p id="size" aria-live="polite">35 cm de long. Un seul capteur pour la rangée.</p>
+<div class="acts"><a class="btn" href="build.html">Guide de montage</a><a class="btn alt" href="#video">Voir un changement d'outil</a></div></div>
+</section>
+
+<section class="band" id="how">
+<h2>La broche serre elle-même son écrou</h2>
+<p>Il n'y a ni clé, ni moteur, ni air comprimé dans le poste. Il arrête net l'écrou qui tourne, et c'est l'inertie de la broche qui serre. Le projet d'origine annonce environ 8 Nm vers 700 tr/min avec une broche de 2,2 kW.</p>
+<ol class="steps">
+<li><img src="../assets/step-thread.jpg" width="520" height="540" alt="Coupe : la broche est posée sur l'écrou tenu dans le poste"><h3>Visser</h3><p>La broche tourne lentement. Le ressort du haut pousse l'écrou vers le filetage.</p></li>
+<li><img src="../assets/step-speed.jpg" width="520" height="540" alt="Coupe : l'écrou et le corps haut tournent avec la broche"><h3>Prendre de l'élan</h3><p>L'écrou, son porte-écrou et le corps haut tournent avec la broche.</p></li>
+<li><img src="../assets/step-stop.jpg" width="520" height="540" alt="Coupe : la broche est descendue et les ressorts sont comprimés"><h3>Arrêter net</h3><p>Une descente rapide engage les crabots. L'écrou s'arrête, la broche non, et l'écrou se bloque. Puis une seconde fois.</p></li>
+<li><img src="../assets/step-check.jpg" width="520" height="540" alt="Coupe : broche nue au-dessus de l'outil rangé, faisceau rouge intact"><h3>Libérer</h3><p>Pour ranger un outil, le même geste à l'envers dévisse l'écrou. Il reste dans son poste avec la pince et la fraise.</p></li>
+</ol>
+</section>
+
+<section class="band teal" id="video">
+<h2>Un changement complet, de l'outil 1 à l'outil 2</h2>
+<video controls preload="none" width="1280" height="720" poster="../assets/video-poster-fr.jpg" src="../assets/tool-change-fr.mp4" style="width:100%"></video>
+<p style="margin:14px auto 0;max-width:1240px">72 secondes, sans son. Animation faite à partir du modèle CAO, avec des rotations ralenties et des attentes raccourcies.</p>
+</section>
+
+<section class="band">
+<div class="two">
+<div><h2>Chaque changement est contrôlé</h2>
+<p>Si un contrôle échoue, la macro remonte la broche à une hauteur sûre, la coupe, arrête la machine et fait clignoter le voyant orange.</p>
+<dl class="defs">
+<dt>L'outil a-t-il vraiment été posé ou pris ?</dt><dd>Un seul faisceau infrarouge passe au-dessus de toute la rangée. Un écrou sur la broche le coupe, une broche nue non.</dd>
+<dt>L'écrou est-il vissé à fond ?</dt><dd>Un écrou accroché sur un filet pend plus bas et coupe encore le faisceau à la seconde lecture.</dd>
+<dt>La broche est-elle vraiment vide ?</dt><dd>Le contrôle se fait au-dessus d'un entonnoir dans la tête, où un outil oublié ne touche rien.</dd>
+<dt>Y a-t-il une fraise, et de quelle longueur ?</dt><dd>Le faisceau ne voit pas la fraise. Le palpeur, un bouton poussoir de 16 mm dans la tête, détecte une fraise absente et mesure la longueur.</dd>
+</dl></div>
+<img src="../assets/tool-setter.jpg" width="524" height="540" alt="Une fraise appuie sur le bouton en acier du palpeur, à côté des trois voyants" style="width:100%;border-radius:6px">
+</div>
+</section>
+
+<section class="band teal">
+<h2>Ira-t-il sur ta machine ?</h2>
+<p>Les macros sont écrites pour FluidNC et LinuxCNC. GRBL seul ne peut pas les exécuter.</p>
+<dl class="facts">
+<div><dt>ER20</dt><dd>broche qui tourne dans les deux sens, avec une vitesse pilotée par la carte</dd></div>
+<div><dt>115 mm</dt><dd>au-dessus de la table : ta fraise la plus longue doit passer au-dessus de cette hauteur</dd></div>
+<div><dt>45 mm</dt><dd>à laisser libres au-dessus du nez de broche, au-delà de 50 mm de son axe. Regarde le chariot Z et la buse d'aspiration</dd></div>
+<div><dt>4 postes</dt><dd>avec le capteur 5 mm. Une rangée plus longue en demande un plus puissant</dd></div>
+</dl>
+</section>
+
+<section class="band" id="status">
+<h2>Ce qui est vérifié, et ce qui ne l'est pas</h2>
+<div class="two top">
+<div><h3>Vérifié sur ordinateur</h3><ul>
+<li>Les pièces s'assemblent sans se toucher, en CAO, avec 1, 2 et 4 postes.</li>
+<li>Environ 7 000 changements d'outil, pannes du capteur et du palpeur comprises, sur un simulateur écrit pour ce projet. Ce n'est pas le vrai firmware.</li></ul></div>
+<div><h3>Encore inconnu</h3><ul>
+<li>L'ajustement des queues d'aronde une fois imprimées (jeu de 0,2 mm).</li>
+<li>La résistance des embases aux chocs du serrage.</li>
+<li>Le vrai couple de serrage et les meilleures vitesses.</li>
+<li>Le faisceau sur une longue rangée, ou avec de la poussière sur ses fenêtres.</li>
+<li>La répétabilité du palpeur.</li></ul></div>
+</div>
+</section>
+
+<section class="band orange">
+<div class="two">
+<div><h2>Tu as une imprimante ? Commence par 7 grammes</h2>
+<p>La première inconnue est l'ajustement des queues d'aronde. Imprime la petite éprouvette en PETG, emboîte ses deux moitiés et dis-nous si c'est lâche, serré ou juste bien.</p></div>
+<div class="acts" style="margin:0"><a class="btn" href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Dovetail-test-coupon.stl">Télécharger l'éprouvette</a><a class="btn alt" href="https://github.com/gwenoleR/OpenATC/issues">Donner ton résultat</a></div>
+</div>
+</section>
+
+</main>
+<footer><div>
+<p>OpenATC est une création de <a href="https://github.com/sn3ro/OpenATC">sn3ro</a>. Ceci en est un fork modulaire.</p>
+<p><a href="https://github.com/gwenoleR/OpenATC/blob/main/LICENSE">Licence MIT</a>, copyright 2025 sn3ro. Tu le fabriques et l'utilises à tes risques.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+<script src="../assets/three.min.js"></script>
+<script src="../assets/hero.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Régler OpenATC modulaire</title>
+<meta name="claude:search" content="Guide de réglage du changeur d'outil OpenATC modulaire : câblage, configuration FluidNC et LinuxCNC, calibration, premiers essais et déroulé de la macro.">
+<meta name="description" content="Guide de réglage du changeur d'outil OpenATC modulaire : câblage, configuration FluidNC et LinuxCNC, calibration, premiers essais et déroulé de la macro.">
+<meta name="viewport" content="width=device-width">
+<meta property="og:title" content="Régler OpenATC modulaire">
+<meta property="og:description" content="Guide de réglage du changeur d'outil OpenATC modulaire : câblage, configuration FluidNC et LinuxCNC, calibration, premiers essais et déroulé de la macro.">
+<link rel="alternate" hreflang="en" href="../setup.html">
+<link rel="alternate" hreflang="fr" href="setup.html">
+<link rel="icon" href="../assets/icon.svg">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="notice">CAO et simulation seulement. Rien n'a encore été imprimé, câblé ni essayé sur une machine.</div>
+<header class="nav"><div><a class="logo" href="index.html">OpenATC modulaire</a><nav aria-label="Site"><a href="build.html">Montage</a><a href="setup.html" aria-current=page>Réglages</a><a href="../viewer/index.html#fr">Vue 3D</a><a href="https://github.com/gwenoleR/OpenATC">GitHub</a></nav><details class="lang"><summary aria-label="Langue : français"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>FR</summary><div><a href="../setup.html" lang="en" hreflang="en">English</a><a href="setup.html" lang="fr" hreflang="fr" aria-current="true">Français</a></div></details></div></header>
+<main id="main">
+
+<section class="band teal"><h1>Le régler</h1><p>Une même macro fait le changement sur les deux contrôleurs. Le nombre de postes est un simple réglage.</p>
+<nav class="toc" aria-label="Sur cette page"><a href="#wiring">Câblage</a><a href="#fluidnc">FluidNC</a><a href="#linuxcnc">LinuxCNC</a><a href="#calibrate">Calibrer</a><a href="#test">Premiers essais</a><a href="#sequence">Ce que fait la macro</a><a href="#stops">Si elle s'arrête</a></nav></section>
+
+<section class="band doc" id="wiring"><h2>Câblage</h2>
+<table class="stack"><thead><tr><th>Élément</th><th>À relier à</th><th>Remarques</th></tr></thead><tbody>
+<tr><td>Récepteur infrarouge</td><td>Une entrée 3,3 V, avec 10 kOhm vers 3,3 V</td><td>Sortie à collecteur ouvert. Les broches 34 à 39 de l'ESP32 n'ont pas de pull-up interne.</td></tr>
+<tr><td>Émetteur infrarouge</td><td>5 V</td><td>Portée annoncée d'environ 50 cm, assez pour 4 postes sur le papier.</td></tr>
+<tr><td>Bouton du palpeur</td><td>Contact NF entre l'entrée du palpeur et GND, avec 1 kOhm vers 3,3 V</td><td>Un fil coupé est lu comme « touché » et arrête la machine avant la descente. Câble blindé, loin du câble de la broche.</td></tr>
+<tr><td>LED verte : alimenté</td><td>5 V, 1 kOhm, LED, GND</td><td>Aucune broche de la carte.</td></tr>
+<tr><td>LED bleue : bouton pressé</td><td>5 V, 1 kOhm, LED, contact NO du bouton</td><td>Aucune broche de la carte.</td></tr>
+<tr><td>LED orange : changement en cours</td><td>Une sortie, 330 Ohm, LED, GND</td><td>Fixe pendant un changement, clignote après une erreur. Mets <code>lamp</code> à -1 s'il ne te reste pas de sortie.</td></tr>
+</tbody></table></section>
+
+<section class="band doc" id="fluidnc"><h2>FluidNC</h2>
+<ol><li>Télécharge <a href="https://github.com/gwenoleR/OpenATC/raw/main/cnc-config/fluidnc/openatc_change.nc">openatc_change.nc</a> et remplis les réglages en haut du fichier.</li><li>Mets <code>configured</code> à 1 quand toutes les valeurs sont les tiennes.</li><li>Copie le fichier sur la carte SD.</li><li>Ajoute ceci à ta configuration, en l'adaptant à tes entrées-sorties et à ta broche.</li></ol>
+<pre><code>probe:
+  toolsetter_pin: gpio.36:high     # exemple. Contact vers GND, 1 kOhm vers 3,3 V : haut = ouvert = touché
+                                   # Un palpeur Z à pince peut rester sur `pin` : l&#x27;un ou l&#x27;autre déclenche
+user_inputs:
+  digital0_pin: gpio.35      # les GPIO 34 à 39 n&#x27;ont pas de pull-up interne
+user_outputs:                # seulement pour la LED orange, voir `lamp`
+  analog0_pin: gpio.21
+  analog0_hz: 2              # Q50 = clignote deux fois par seconde, Q100 = fixe
+
+10V:
+  output_pin: gpio.2
+  forward_pin: gpio.17
+  reverse_pin: gpio.22
+  speed_map: 0=0.000% 24000=100.000%   # obligatoire : par défaut, jamais moins de 30 %
+  spinup_ms: 5000            # temps de 0 à la vitesse maximale : mets le tien
+  spindown_ms: 8000          # temps de la vitesse maximale à 0 : mets le tien
+  off_on_alarm: true
+  m6_macro: $SD/Run=openatc_change.nc</code></pre>
+<p>Garde les deux délais de broche. Sans eux, l'usinage commence avant que la broche soit à sa vitesse.</p></section>
+
+<section class="band doc" id="linuxcnc"><h2>LinuxCNC</h2>
+<ol><li>Télécharge <a href="https://github.com/gwenoleR/OpenATC/raw/main/cnc-config/linuxcnc/openatc_change.ngc">openatc_change.ngc</a> et place-le dans un dossier de <code>SUBROUTINE_PATH</code>. Il remplace les macros d'origine d'OpenATC : ne les mélange pas.</li>
+<li>Relie le capteur à <code>motion.digital-in-00</code> et le palpeur à <code>motion.probe-input</code>, vrai quand il est ouvert.</li>
+<li>Pour la LED orange, relie une <code>motion.analog-out-NN</code> à un <code>pwmgen</code> à 2 Hz.</li>
+<li>Ajoute les outils à la table d'outils, puis redéfinis M6 :</li></ol>
+<pre><code>[RS274NGC]
+REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
+
+<section class="band doc" id="calibrate"><h2>Calibrer</h2>
+<dl class="defs">
+<dt>Postes : <code>p1_x/y</code>, <code>pn_x/y</code></dt><dd>Avec le nez de broche nu, trouve le centre du premier et du dernier poste. La macro place les autres entre les deux, et s'arrête si les deux points ne correspondent pas au nombre de postes.</dd>
+<dt>Entonnoir : <code>well_x/y</code></dt><dd>Distance du poste 1 à l'entonnoir. La valeur par défaut vaut pour une rangée selon +X, tête à gauche. Vérifie à la main qu'un outil y descend sans rien toucher.</dd>
+<dt>Faisceau : <code>z_beam</code></dt><dd>Place le nez nu au-dessus d'un poste, à 13,5 mm à côté de l'axe de la rangée. Descends lentement jusqu'à ce que l'entrée change, et note ce Z.</dd>
+<dt>Hauteur sûre : <code>z_safe</code></dt><dd>La fraise la plus longue doit passer au-dessus de la tête et du bouton, à 115 mm de la table.</dd>
+<dt>Arrêt de la broche : <code>spindle_stop</code></dt><dd>Chronomètre le temps d'arrêt de ta broche depuis la vitesse maximale, puis ajoute une marge.</dd>
+<dt>Palpeur : <code>setter_travel</code></dt><dd>La course doit finir au-dessus du point où un écrou sans fraise toucherait le bouton.</dd>
+</dl></section>
+
+<section class="band doc" id="test"><h2>Premiers essais</h2>
+<div class="warn"><p><strong>Sans fraise, et la main sur l'arrêt d'urgence.</strong> Le serrage vient de l'arrêt brutal d'une broche qui tourne. Mets des protections, porte des lunettes et cherche des fissures sur les pièces imprimées.</p></div>
+<ol style="margin-top:1.2em"><li>Coupe le faisceau avec la main et appuie sur le bouton. Regarde les deux entrées changer.</li>
+<li>Fais des changements sans fraise, et ajuste les vitesses dans les réglages jusqu'à ce que l'écrou se bloque et se libère à chaque fois.</li>
+<li>Mesure la même fraise 20 fois, en tournant la broche à la main entre deux mesures. Un écart de plus de 0,05 mm veut dire que le bouton est mal guidé.</li></ol>
+<p>Ensuite, <a href="https://github.com/gwenoleR/OpenATC/issues">raconte-nous ce qui s'est passé</a>, en bien ou en mal.</p></section>
+
+<section class="band doc" id="sequence"><h2>Ce que fait la macro</h2><ol>
+<li>Elle arrête la broche et attend avant de s'approcher de quoi que ce soit.</li>
+<li>Elle vérifie que le faisceau passe, puis que la broche est chargée ou vide, comme le dit le numéro d'outil.</li>
+<li>Elle range l'outil et vérifie que l'écrou est parti, avec un second essai si besoin.</li>
+<li>Elle prend le nouvel outil et vérifie que l'écrou est là et vissé à fond.</li>
+<li>Elle mesure deux fois la longueur, lentement. Les deux mesures doivent être égales à 0,1 mm près. Le premier outil mesuré sert de référence.</li></ol>
+<p>Les outils dont le numéro dépasse le nombre de postes se changent à la main. <code>T0</code> range l'outil.</p></section>
+
+<section class="band doc" id="stops"><h2>Si elle s'arrête</h2>
+<dl class="defs">
+<dt>Elle demande quel outil est dans la broche</dt><dd>Les contrôleurs l'oublient à la mise sous tension. Avec FluidNC, efface l'alarme, regarde l'outil, puis envoie <code>M61 Qn</code>, où n est son numéro, ou 0 pour une broche vide. Ne mets jamais <code>M61</code> dans une macro de démarrage.</dd>
+<dt>Faisceau coupé ou capteur éteint</dt><dd>Nettoie les fenêtres, puis vérifie l'alimentation du capteur. La poussière et un capteur en panne arrêtent tous deux la machine.</dd>
+<dt>La LED orange continue de clignoter</dt><dd>Redémarre le contrôleur ou lance un nouveau changement. Elle ne signale que les erreurs vues par cette macro, pas les fins de course.</dd>
+<dt>Des copeaux dans les écrous rangés</dt><dd>L'ouverture des postes reste libre. Nettoie-les avant chaque usinage.</dd>
+</dl>
+<p>Tous les réglages sont décrits dans la <a href="https://github.com/gwenoleR/OpenATC/blob/main/cnc-config/README.md">référence de la macro</a>, en anglais.</p></section>
+
+</main>
+<footer><div>
+<p>OpenATC est une création de <a href="https://github.com/sn3ro/OpenATC">sn3ro</a>. Ceci en est un fork modulaire.</p>
+<p><a href="https://github.com/gwenoleR/OpenATC/blob/main/LICENSE">Licence MIT</a>, copyright 2025 sn3ro. Tu le fabriques et l'utilises à tes risques.</p>
+</div></footer>
+<script src="../assets/site.js"></script>
+</body>
+</html>

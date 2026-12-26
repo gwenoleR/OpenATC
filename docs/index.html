@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpenATC modular</title>
+<meta name="claude:search" content="An open-source automatic tool changer for hobby CNC routers with an ER20 spindle: 3D-printed pockets that slide together, one infrared sensor and a built-in tool setter.">
+<meta name="description" content="An open-source automatic tool changer for hobby CNC routers with an ER20 spindle: 3D-printed pockets that slide together, one infrared sensor and a built-in tool setter.">
+<meta name="viewport" content="width=device-width">
+<meta property="og:title" content="OpenATC modular">
+<meta property="og:description" content="An open-source automatic tool changer for hobby CNC routers with an ER20 spindle: 3D-printed pockets that slide together, one infrared sensor and a built-in tool setter.">
+<link rel="alternate" hreflang="en" href="index.html">
+<link rel="alternate" hreflang="fr" href="fr/index.html">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="notice">CAD and simulation only. Nothing has been printed, wired or run on a machine yet.</div>
+<header class="nav"><div><a class="logo" href="index.html">OpenATC modular</a><nav aria-label="Site"><a href="build.html">Build</a><a href="setup.html">Set up</a><a href="viewer/index.html">3D view</a><a href="https://github.com/gwenoleR/OpenATC">GitHub</a></nav><details class="lang"><summary aria-label="Language: English"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>EN</summary><div><a href="index.html" lang="en" hreflang="en" aria-current="true">English</a><a href="fr/index.html" lang="fr" hreflang="fr">Français</a></div></details></div></header>
+<main id="main">
+
+<section class="band teal hero">
+<div class="txt"><h1>A tool changer that grows one pocket at a time</h1>
+<p>OpenATC changes ER20 tools on a hobby CNC router, using only 3D-printed parts and common hardware. This modular version adds pockets that slide together, a sensor that checks every change, and a tool setter.</p></div>
+<div id="stage"></div>
+<div class="bar"><div class="step" role="group" aria-label="Number of pockets"><button id="less" type="button" aria-label="Remove a pocket">&minus;</button><output id="count">2 pockets</output><button id="more" type="button" aria-label="Add a pocket">+</button></div>
+<p id="size" aria-live="polite">35 cm long. One sensor for the row.</p>
+<div class="acts"><a class="btn" href="build.html">Build guide</a><a class="btn alt" href="#video">Watch a tool change</a></div></div>
+</section>
+
+<section class="band" id="how">
+<h2>The spindle tightens its own nut</h2>
+<p>There is no wrench, motor or air line in the pocket. It stops the turning nut dead, and the inertia of the spindle does the tightening. The original project gives about 8 Nm at around 700 rpm with a 2.2 kW spindle.</p>
+<ol class="steps">
+<li><img src="assets/step-thread.jpg" width="520" height="540" alt="Cutaway: the spindle sits on the nut held in the pocket"><h3>Thread</h3><p>The spindle turns slowly. The top spring pushes the nut onto the thread.</p></li>
+<li><img src="assets/step-speed.jpg" width="520" height="540" alt="Cutaway: nut and top body turn with the spindle"><h3>Build up speed</h3><p>The nut, its holder and the top body all turn with the spindle.</p></li>
+<li><img src="assets/step-stop.jpg" width="520" height="540" alt="Cutaway: the spindle has plunged and the springs are compressed"><h3>Stop dead</h3><p>A fast plunge engages the dogs. The nut stops, the spindle does not, and the nut locks. Then once more.</p></li>
+<li><img src="assets/step-check.jpg" width="520" height="540" alt="Cutaway: bare spindle above the parked tool, red beam uncut"><h3>Release</h3><p>To put a tool away, the same move in reverse unscrews the nut. It stays in its pocket with the collet and the cutter.</p></li>
+</ol>
+</section>
+
+<section class="band teal" id="video">
+<h2>A full tool change, from tool 1 to tool 2</h2>
+<video controls preload="none" width="1280" height="720" poster="assets/video-poster.jpg" src="assets/tool-change.mp4" style="width:100%"></video>
+<p style="margin:14px auto 0;max-width:1240px">72 seconds, no sound. Animation made from the CAD model, with rotations slowed down and waits shortened.</p>
+</section>
+
+<section class="band">
+<div class="two">
+<div><h2>Every change is checked</h2>
+<p>If a check fails, the macro lifts the spindle to a safe height, stops it, halts the machine and makes the amber LED blink.</p>
+<dl class="defs">
+<dt>Was the tool really dropped or picked up?</dt><dd>One infrared beam runs above the whole row. A nut on the spindle cuts it, a bare spindle does not.</dd>
+<dt>Is the nut fully screwed on?</dt><dd>A nut caught on a thread hangs lower and still cuts the beam at the second reading.</dd>
+<dt>Is the spindle really empty?</dt><dd>It is checked above a funnel in the head, where a forgotten tool hits nothing.</dd>
+<dt>Is there a cutter, and how long is it?</dt><dd>The beam cannot see the cutter. The tool setter, a 16 mm push button in the head, finds a missing one and measures the length.</dd>
+</dl></div>
+<img src="assets/tool-setter.jpg" width="524" height="540" alt="A cutter presses the steel button of the tool setter, next to the three status LEDs" style="width:100%;border-radius:6px">
+</div>
+</section>
+
+<section class="band teal">
+<h2>Will it fit your machine?</h2>
+<p>The macros are written for FluidNC and LinuxCNC. Plain GRBL cannot run them.</p>
+<dl class="facts">
+<div><dt>ER20</dt><dd>spindle that can turn in both directions, with speed set by the controller</dd></div>
+<div><dt>115 mm</dt><dd>above the table: your longest cutter must clear this height</dd></div>
+<div><dt>45 mm</dt><dd>above the spindle nose must stay free, beyond 50 mm from its axis. Look at the Z carriage and the dust shoe</dd></div>
+<div><dt>4 pockets</dt><dd>with the 5 mm beam sensor. Longer rows need a stronger one</dd></div>
+</dl>
+</section>
+
+<section class="band" id="status">
+<h2>What is checked, and what is not</h2>
+<div class="two top">
+<div><h3>Checked on a computer</h3><ul>
+<li>Parts fit together without collision, in CAD, with 1, 2 and 4 pockets.</li>
+<li>About 7,000 tool changes, sensor and tool setter faults included, on a simulator written for this project. It is not the real firmware.</li></ul></div>
+<div><h3>Still unknown</h3><ul>
+<li>How the dovetails fit once printed (0.2 mm clearance).</li>
+<li>Whether the bases survive the tightening shocks.</li>
+<li>The real tightening torque, and the best speeds.</li>
+<li>The beam on a long row, and with dust on its windows.</li>
+<li>The repeatability of the tool setter.</li></ul></div>
+</div>
+</section>
+
+<section class="band orange">
+<div class="two">
+<div><h2>Have a printer? Start with 7 grams</h2>
+<p>The first open question is the fit of the dovetails. Print the small test coupon in PETG, slide its two halves together, and tell us if they are loose, tight or just right.</p></div>
+<div class="acts" style="margin:0"><a class="btn" href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Dovetail-test-coupon.stl">Download the coupon</a><a class="btn alt" href="https://github.com/gwenoleR/OpenATC/issues">Report your result</a></div>
+</div>
+</section>
+
+</main>
+<footer><div>
+<p>OpenATC is an original design by <a href="https://github.com/sn3ro/OpenATC">sn3ro</a>. This is a modular fork of it.</p>
+<p><a href="https://github.com/gwenoleR/OpenATC/blob/main/LICENSE">MIT License</a>, copyright 2025 sn3ro. You build and use it at your own risk.</p>
+</div></footer>
+<script src="assets/site.js"></script>
+<script src="assets/three.min.js"></script>
+<script src="assets/hero.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set up OpenATC modular</title>
+<meta name="claude:search" content="Setup guide for the OpenATC modular tool changer: wiring, FluidNC and LinuxCNC configuration, calibration, first tests and what the macro does.">
+<meta name="description" content="Setup guide for the OpenATC modular tool changer: wiring, FluidNC and LinuxCNC configuration, calibration, first tests and what the macro does.">
+<meta name="viewport" content="width=device-width">
+<meta property="og:title" content="Set up OpenATC modular">
+<meta property="og:description" content="Setup guide for the OpenATC modular tool changer: wiring, FluidNC and LinuxCNC configuration, calibration, first tests and what the macro does.">
+<link rel="alternate" hreflang="en" href="setup.html">
+<link rel="alternate" hreflang="fr" href="fr/setup.html">
+<link rel="icon" href="assets/icon.svg">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="notice">CAD and simulation only. Nothing has been printed, wired or run on a machine yet.</div>
+<header class="nav"><div><a class="logo" href="index.html">OpenATC modular</a><nav aria-label="Site"><a href="build.html">Build</a><a href="setup.html" aria-current=page>Set up</a><a href="viewer/index.html">3D view</a><a href="https://github.com/gwenoleR/OpenATC">GitHub</a></nav><details class="lang"><summary aria-label="Language: English"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>EN</summary><div><a href="setup.html" lang="en" hreflang="en" aria-current="true">English</a><a href="fr/setup.html" lang="fr" hreflang="fr">Français</a></div></details></div></header>
+<main id="main">
+
+<section class="band teal"><h1>Set it up</h1><p>One macro runs the change on both controllers. The number of pockets is a single setting.</p>
+<nav class="toc" aria-label="On this page"><a href="#wiring">Wiring</a><a href="#fluidnc">FluidNC</a><a href="#linuxcnc">LinuxCNC</a><a href="#calibrate">Calibrate</a><a href="#test">First tests</a><a href="#sequence">What the macro does</a><a href="#stops">If it stops</a></nav></section>
+
+<section class="band doc" id="wiring"><h2>Wiring</h2>
+<table class="stack"><thead><tr><th>Part</th><th>Connect to</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Infrared receiver</td><td>A 3.3 V input, with 10 kOhm to 3.3 V</td><td>Open-collector output. ESP32 pins 34 to 39 have no internal pull-up.</td></tr>
+<tr><td>Infrared emitter</td><td>5 V</td><td>Range is given as about 50 cm, enough for 4 pockets on paper.</td></tr>
+<tr><td>Tool setter button</td><td>NC contact between the probe input and GND, with 1 kOhm to 3.3 V</td><td>A cut wire reads as "touched" and stops the machine before the descent. Use shielded cable, away from the spindle cable.</td></tr>
+<tr><td>Green LED: power</td><td>5 V, 1 kOhm, LED, GND</td><td>No controller pin needed.</td></tr>
+<tr><td>Blue LED: button pressed</td><td>5 V, 1 kOhm, LED, NO contact of the button</td><td>No controller pin needed.</td></tr>
+<tr><td>Amber LED: change in progress</td><td>One output, 330 Ohm, LED, GND</td><td>Steady during a change, blinking after an error. Set <code>lamp</code> to -1 if you have no output left.</td></tr>
+</tbody></table></section>
+
+<section class="band doc" id="fluidnc"><h2>FluidNC</h2>
+<ol><li>Download <a href="https://github.com/gwenoleR/OpenATC/raw/main/cnc-config/fluidnc/openatc_change.nc">openatc_change.nc</a> and fill in the settings at the top.</li><li>Set <code>configured</code> to 1 once every value is yours.</li><li>Copy the file to the SD card.</li><li>Add this to your configuration, with your own pins and spindle.</li></ol>
+<pre><code>probe:
+  toolsetter_pin: gpio.36:high     # example. Contact to GND, 1 kOhm pull-up to 3.3 V: high = open = touched.
+                                   # A clip-on Z probe can stay on `pin`: either one triggers.
+user_inputs:
+  digital0_pin: gpio.35      # GPIO 34-39 have no internal pull-up
+user_outputs:                # only for the amber LED, see `lamp`
+  analog0_pin: gpio.21
+  analog0_hz: 2              # Q50 = blinking twice a second, Q100 = steady
+
+10V:
+  output_pin: gpio.2
+  forward_pin: gpio.17
+  reverse_pin: gpio.22
+  speed_map: 0=0.000% 24000=100.000%   # required: the default never goes below 30 %
+  spinup_ms: 5000            # time from 0 to full speed: put yours
+  spindown_ms: 8000          # time from full speed to 0: put yours
+  off_on_alarm: true
+  m6_macro: $SD/Run=openatc_change.nc</code></pre>
+<p>Keep both spindle delays. Without them, a job starts cutting before the spindle is up to speed.</p></section>
+
+<section class="band doc" id="linuxcnc"><h2>LinuxCNC</h2>
+<ol><li>Download <a href="https://github.com/gwenoleR/OpenATC/raw/main/cnc-config/linuxcnc/openatc_change.ngc">openatc_change.ngc</a> and put it in a folder of <code>SUBROUTINE_PATH</code>. It replaces the original OpenATC macros: do not mix them.</li>
+<li>Wire the sensor to <code>motion.digital-in-00</code> and the tool setter to <code>motion.probe-input</code>, true when open.</li>
+<li>For the amber LED, connect a <code>motion.analog-out-NN</code> to a <code>pwmgen</code> at 2 Hz.</li>
+<li>Add the tools to the tool table, then remap M6:</li></ol>
+<pre><code>[RS274NGC]
+REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
+
+<section class="band doc" id="calibrate"><h2>Calibrate</h2>
+<dl class="defs">
+<dt>Pockets: <code>p1_x/y</code>, <code>pn_x/y</code></dt><dd>With the bare spindle nose, find the centre of the first and of the last pocket. The macro places the others between them, and stops if the two points do not fit the number of pockets.</dd>
+<dt>Funnel: <code>well_x/y</code></dt><dd>Distance from pocket 1 to the funnel. The default is for a row along +X with the head on the left. Check by hand that a tool goes down without touching anything.</dd>
+<dt>Beam: <code>z_beam</code></dt><dd>Put the bare nose above a pocket, 13.5 mm beside the row axis. Lower it slowly until the input changes, and note this Z.</dd>
+<dt>Safe height: <code>z_safe</code></dt><dd>The longest cutter must pass above the head and the button, 115 mm above the table.</dd>
+<dt>Spindle stop: <code>spindle_stop</code></dt><dd>Time how long your spindle takes to stop from full speed, then add a margin.</dd>
+<dt>Tool setter: <code>setter_travel</code></dt><dd>It must end above the point where a nut without a cutter would touch the button.</dd>
+</dl></section>
+
+<section class="band doc" id="test"><h2>First tests</h2>
+<div class="warn"><p><strong>No cutter, and a hand on the emergency stop.</strong> Tightening works by stopping a turning spindle abruptly. Put guards in place, wear eye protection and check the printed parts for cracks.</p></div>
+<ol style="margin-top:1.2em"><li>Cut the beam by hand and press the button. Look at both inputs change.</li>
+<li>Run changes without a cutter, and tune the speeds in the settings until the nut locks and releases every time.</li>
+<li>Measure the same cutter 20 times, turning the spindle by hand in between. A spread above 0.05 mm means the button is not guided well enough.</li></ol>
+<p>Then <a href="https://github.com/gwenoleR/OpenATC/issues">tell us what happened</a>, good or bad.</p></section>
+
+<section class="band doc" id="sequence"><h2>What the macro does</h2><ol>
+<li>Stops the spindle and waits before going near anything.</li>
+<li>Checks that the beam is clear, then that the spindle is loaded or empty, as the tool number says.</li>
+<li>Puts the tool away and checks that the nut is gone, with one retry.</li>
+<li>Takes the new tool and checks that the nut is there and fully screwed on.</li>
+<li>Measures the tool length twice, slowly. The two readings must agree within 0.1 mm. The first tool measured is the reference.</li></ol>
+<p>Tools numbered above the number of pockets are changed by hand. <code>T0</code> puts the tool away.</p></section>
+
+<section class="band doc" id="stops"><h2>If it stops</h2>
+<dl class="defs">
+<dt>It asks which tool is in the spindle</dt><dd>Controllers forget it at power-up. In FluidNC, clear the alarm, look at the tool, then send <code>M61 Qn</code>, where n is its number, or 0 for an empty spindle. Never put <code>M61</code> in a startup macro.</dd>
+<dt>Beam blocked or sensor off</dt><dd>Clean the windows, then check the power of the sensor. Dust and a dead sensor both stop the machine.</dd>
+<dt>The amber LED keeps blinking</dt><dd>Reset the controller or start a new change. It only covers errors found by this macro, not limit switches.</dd>
+<dt>Chips in the parked nuts</dt><dd>The mouths of the pockets stay open. Clean them before each job.</dd>
+</dl>
+<p>Every setting is described in the <a href="https://github.com/gwenoleR/OpenATC/blob/main/cnc-config/README.md">macro reference</a>.</p></section>
+
+</main>
+<footer><div>
+<p>OpenATC is an original design by <a href="https://github.com/sn3ro/OpenATC">sn3ro</a>. This is a modular fork of it.</p>
+<p><a href="https://github.com/gwenoleR/OpenATC/blob/main/LICENSE">MIT License</a>, copyright 2025 sn3ro. You build and use it at your own risk.</p>
+</div></footer>
+<script src="assets/site.js"></script>
+</body>
+</html>
