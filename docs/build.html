@@ -23,9 +23,9 @@
 <nav class="toc" aria-label="On this page"><a href="#print">Print</a><a href="#buy">Buy</a><a href="#pocket">Inside a pocket</a><a href="#assemble">Assemble</a><a href="#design">Change the design</a></nav></section>
 
 <section class="band doc" id="print"><h2>Print the new parts</h2>
-<p>PETG, no supports. Print the feet as drawn and the covers upside down. The masses are for solid plastic, so yours will be lower.</p>
+<p>These new parts are in PETG. The masses are for solid plastic, so yours will be lower. See the <a href="#settings">print settings</a> below.</p>
 <table class="stack"><thead><tr><th>Part</th><th>Quantity</th><th>Mass</th><th>Files</th></tr></thead><tbody>
-<tr><td>Dovetail test coupon</td><td>1, print it first</td><td>7 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Dovetail-test-coupon.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Dovetail-test-coupon.step">STEP</a></td></tr>
+<tr><td>Dovetail test coupon</td><td>1, print it first, with the settings of the base</td><td>7 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Dovetail-test-coupon.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Dovetail-test-coupon.step">STEP</a></td></tr>
 <tr><td>Modular base</td><td>1 per pocket</td><td>70 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Modular-Base-holder.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Modular-Base-holder.step">STEP</a></td></tr>
 <tr><td>Modular top main body</td><td>1 per pocket</td><td>190 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Modular-Top-main-body.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Modular-Top-main-body.step">STEP</a></td></tr>
 <tr><td>Pocket cover</td><td>1 per pocket</td><td>67 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Cover-pocket.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Cover-pocket.step">STEP</a></td></tr>
@@ -34,7 +34,28 @@
 <tr><td>End cap</td><td>1</td><td>69 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-End-cap-right.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-End-cap-right.step">STEP</a></td></tr>
 <tr><td>End cap cover</td><td>1</td><td>57 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Cover-end-cap.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Cover-end-cap.step">STEP</a></td></tr>
 </tbody></table>
-<p style="margin-top:1em">Each pocket also needs the <a href="https://github.com/gwenoleR/OpenATC/tree/main/hardware/step">original OpenATC parts</a>, listed below. The modular base replaces <code>OpenATC-Base-holder</code>. The modular top main body replaces <code>OpenATC-Top-main-body</code>: only its 3 screw holes change, to take threaded inserts. The nut holder, which is in the same original file, still has to be printed.</p></section>
+<p style="margin-top:1em">Each pocket also needs the <a href="https://github.com/gwenoleR/OpenATC/tree/main/hardware/step">original OpenATC parts</a>, listed below. The modular base replaces <code>OpenATC-Base-holder</code>. The modular top main body replaces <code>OpenATC-Top-main-body</code>: only its 3 screw holes change, to take threaded inserts. The nut holder, which is in the same original file, still has to be printed.</p>
+<h3 id="settings" style="margin-top:1.6em">Print settings to start from</h3>
+<p><strong>Not tested yet:</strong> nobody has printed these parts. Common base: PETG, 0.4 mm nozzle, 0.2 mm layers, about 240 °C and a bed at 80 °C, or the values of your spool.</p>
+<table class="stack"><thead><tr><th>Part</th><th>Walls</th><th>Infill, gyroid</th><th>On the bed</th><th>Support</th><th>Filament</th></tr></thead><tbody>
+<tr><td>Modular base</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">As drawn</td><td data-l="Support">No</td><td data-l="Filament">57 g</td></tr>
+<tr><td>Top main body</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">Upside down, the wide opening on the bed</td><td data-l="Support"><strong>Yes</strong>, inside the opening</td><td data-l="Filament">127 g + 10 g</td></tr>
+<tr><td>Bottom main body</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">As drawn, the four lugs on the bed</td><td data-l="Support"><strong>Yes</strong>, in the central hole</td><td data-l="Filament">44 g + 4 g</td></tr>
+<tr><td>Nut holder</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">As drawn, the hexagon up</td><td data-l="Support">No</td><td data-l="Filament">14 g</td></tr>
+<tr><td>Base bottom cover</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">As drawn, the flange on the bed</td><td data-l="Support">No</td><td data-l="Filament">71 g</td></tr>
+<tr><td>Body top cover</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">Upside down</td><td data-l="Support">No</td><td data-l="Filament">32 g</td></tr>
+<tr><td>Head</td><td data-l="Walls">4</td><td data-l="Infill, gyroid">25 %</td><td data-l="On the bed">As drawn</td><td data-l="Support">No</td><td data-l="Filament">128 g</td></tr>
+<tr><td>End cap</td><td data-l="Walls">4</td><td data-l="Infill, gyroid">25 %</td><td data-l="On the bed">As drawn</td><td data-l="Support">No</td><td data-l="Filament">44 g</td></tr>
+<tr><td>Clip-on covers</td><td data-l="Walls">3</td><td data-l="Infill, gyroid">15 %</td><td data-l="On the bed">Upside down</td><td data-l="Support">No</td><td data-l="Filament">pocket 66 g, head 113 g, end cap 55 g</td></tr>
+<tr><td>8 shock absorbers, TPU 95A</td><td data-l="Walls">4</td><td data-l="Infill, gyroid">100 %</td><td data-l="On the bed">Flat</td><td data-l="Support">No</td><td data-l="Filament">4 g for 8</td></tr>
+</tbody></table>
+<ul style="margin-top:1em">
+<li><strong>Strength:</strong> add walls rather than infill to the parts of the mechanism. The walls take the shocks and hold the inserts. Keep the fan low, so that the layers bond well.</li>
+<li><strong>Fit:</strong> turn on elephant foot compensation, about 0.15 mm. Print the test coupon with the same settings as the bases: it checks their 0.2 mm clearance.</li>
+<li><strong>Supports:</strong> only the top and bottom main bodies need them. The support of the top one comes out through the opening.</li>
+<li><strong>Shock absorbers:</strong> the original project only says TPU. 95A is our suggestion.</li>
+<li><strong>Total for 2 pockets:</strong> about 1.2 kg of filament and 85 to 90 hours at 40 to 80 mm/s. A fast printer takes less. These figures come from a slicer, with 5 walls and 40 % for the mechanism; the second mass is the support.</li></ul>
+</section>
 
 <section class="band doc" id="buy"><h2>Parts to buy</h2>
 <p>Nothing has been built with this list yet. Check the sizes against the CAD files before you order.</p>

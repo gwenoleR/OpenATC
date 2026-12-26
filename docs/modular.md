@@ -49,12 +49,12 @@ the [original parts list](../hardware/bom/openatc_bom.md). What to buy for the r
 
 ## Printing
 
-PETG, no supports. Feet as drawn, covers upside down. Files: [STL](../hardware/stl/modular) and [STEP](../hardware/step/modular).
+The new parts are in PETG. Files: [STL](../hardware/stl/modular) and [STEP](../hardware/step/modular).
 Masses are for solid plastic, so yours will be lower.
 
 | Part | Quantity | Mass |
 |---|---|---|
-| `OpenATC-Dovetail-test-coupon` | 1, print it first | 7 g |
+| `OpenATC-Dovetail-test-coupon` | 1, print it first, with the settings of the base | 7 g |
 | `OpenATC-Modular-Base-holder` | one per pocket, replaces `OpenATC-Base-holder` | 70 g |
 | `OpenATC-Modular-Top-main-body` | one per pocket, replaces `OpenATC-Top-main-body` | 190 g |
 | `OpenATC-Head-left` | 1 | 206 g |
@@ -62,6 +62,29 @@ Masses are for solid plastic, so yours will be lower.
 | `OpenATC-Cover-pocket` | one per pocket | 67 g |
 | `OpenATC-Cover-head` | 1 | 116 g |
 | `OpenATC-Cover-end-cap` | 1 | 57 g |
+
+### Settings to start from
+
+**Not tested yet:** nobody has printed these parts. Common base: PETG, 0.4 mm nozzle, 0.2 mm layers, about 240 °C and a bed at 80 °C, or the values of your spool.
+The filament column comes from a slicer (5 walls and 40 % for the mechanism). The second mass is the support.
+
+| Part | Walls | Infill, gyroid | On the bed | Support | Filament |
+|---|---|---|---|---|---|
+| Modular base | 5 to 6 | 40 to 50 % | As drawn | No | 57 g |
+| Top main body | 5 to 6 | 40 to 50 % | Upside down, the wide opening on the bed | **Yes**, inside the opening | 127 g + 10 g |
+| Bottom main body | 5 to 6 | 40 to 50 % | As drawn, the four lugs on the bed | **Yes**, in the central hole | 44 g + 4 g |
+| Nut holder | 5 to 6 | 40 to 50 % | As drawn, the hexagon up | No | 14 g |
+| Base bottom cover | 5 to 6 | 40 to 50 % | As drawn, the flange on the bed | No | 71 g |
+| Body top cover | 5 to 6 | 40 to 50 % | Upside down | No | 32 g |
+| Head | 4 | 25 % | As drawn | No | 128 g |
+| End cap | 4 | 25 % | As drawn | No | 44 g |
+| Clip-on covers | 3 | 15 % | Upside down | No | pocket 66 g, head 113 g, end cap 55 g |
+| 8 shock absorbers, TPU 95A | 4 | 100 % | Flat | No | 4 g for 8 |
+
+- Add walls rather than infill to the parts of the mechanism. They take the shocks and hold the inserts. Keep the fan low.
+- Turn on elephant foot compensation, about 0.15 mm. Print the coupon with the same settings as the bases: it checks their 0.2 mm clearance.
+- The original project only says TPU for the shock absorbers. 95A is our suggestion.
+- 2 pockets take about 1.2 kg of filament, and 85 to 90 hours at 40 to 80 mm/s. A fast printer takes less.
 
 ## Assembly
 
