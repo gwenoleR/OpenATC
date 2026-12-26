@@ -36,7 +36,8 @@ Feedback from a real build is very welcome, good or bad.
 - **Dust covers** clipped over the bases, cables hidden inside. The mouth of the pockets stays open.
 - **Three status LEDs:** power, change in progress (blinks when the macro stops on an error), button pressed.
 
-The mechanism of the pockets is the original one. Print it from the [original STEP files](../hardware/step) and buy its parts from
+The mechanism of the pockets is the original one, but its covers are held by M3 screws in heat-set inserts instead of self-tapping screws.
+Only the screw holes of the base and of the top main body change. Print the other parts from the [original STEP files](../hardware/step) and buy the rest from
 the [original parts list](../hardware/bom/openatc_bom.md). What to buy for the row itself is in the [modular parts list](../hardware/bom/openatc_modular_bom.md).
 
 ## Limits
@@ -55,6 +56,7 @@ Masses are for solid plastic, so yours will be lower.
 |---|---|---|
 | `OpenATC-Dovetail-test-coupon` | 1, print it first | 7 g |
 | `OpenATC-Modular-Base-holder` | one per pocket, replaces `OpenATC-Base-holder` | 70 g |
+| `OpenATC-Modular-Top-main-body` | one per pocket, replaces `OpenATC-Top-main-body` | 190 g |
 | `OpenATC-Head-left` | 1 | 206 g |
 | `OpenATC-End-cap-right` | 1 | 69 g |
 | `OpenATC-Cover-pocket` | one per pocket | 67 g |
@@ -66,7 +68,7 @@ Masses are for solid plastic, so yours will be lower.
 The [illustrated manual](https://gwenoler.github.io/OpenATC/manual.html) shows every step with a drawing. In short:
 
 1. Print the coupon and check that its two halves slide together by hand without play. If not, change `GAP` in [openatc_modular.py](../hardware/cad/modular/openatc_modular.py).
-2. Build each pocket on a modular base. Fit the circlip from below **before** the bottom body goes on the base: it is out of reach afterwards.
+2. Set the 7 heat-set inserts of each pocket: 4 in the base, 3 in the top main body. Then build the pocket. Fit the circlip from below **before** the bottom body goes on the base: it is out of reach afterwards.
 3. Cut out the thin skin left in the button hole of the head, then fit the button with its nut.
 4. Drop the infrared receiver into the post of the head and the emitter into the post of the end cap. Bring their cables down inside the
    posts, then under the back edge of the bases to the head. Extend the emitter cable first: 2 pockets need at least 45 cm, and 10 cm more per extra pocket.

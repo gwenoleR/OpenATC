@@ -2,6 +2,7 @@
 Usage: python openatc_modular.py <folder of the original STEP files> <output folder>    (needs cadquery)
 Feet print as drawn, covers upside down, all without supports."""
 import sys
+from math import cos, pi, sin
 import cadquery as cq
 from cadquery import exporters, importers
 SRC, OUT = (sys.argv[1:] + ['.', '.'])[:2]
@@ -27,6 +28,10 @@ S_TOP, S_WALL = 112, 5                 # top of the turret, thickness held by th
 
 # three 5 mm status LEDs in front of the button, their domes stick out of the cover
 LED_Y, LED_P = -20.5, 10               # distance to the row axis, spacing
+
+# M3 x 5.7 mm brass heat-set inserts (4.6 mm across, 1.6 mm wall at least), they replace the self-tapping screws of OpenATC
+INS_R, INS_D = 2, 6.7                  # radius and depth of the hole: 1 mm deeper than the insert, for the molten plastic
+BASE_INS, BODY_INS = 42.5, 28          # screw circles of the bottom cover (4) and of the top cover (3)
 
 def leds(r, z0, z1):
     return cyl(r, z0, z1, -S_X-LED_P, LED_Y).union(cyl(r, z0, z1, -S_X, LED_Y)).union(cyl(r, z0, z1, -S_X+LED_P, LED_Y))
@@ -68,8 +73,23 @@ def base():
     b = importers.importStep(SRC+'/OpenATC-Base-holder.step')
     for s in (-1, 1):                # 95 -> 100 mm: neighbours touch at the pitch
         b = b.union(cq.Workplane('XY').box(4, 95, H, centered=(True, True, False)).translate((s*48, 0, 0)))
-    b = grooves(cable_step(b, -PITCH/2, PITCH/2), 0, 42)
+    b = cable_step(b, -PITCH/2, PITCH/2).union(box(-4, 4, 44.19, 45.4, 0, 4))    # rib: wall between the back screw and the cable
+    b = inserts(grooves(b, 0, 42), BASE_INS, 4, H)
     return lead_in(lead_in(b.cut(tails(-PITCH/2, GAP)), -PITCH/2).union(tails(PITCH/2)), PITCH/2)
+
+def inserts(b, r, n, top):
+    """widens the mouth of the n screw holes of OpenATC, on the circle r, for the inserts"""
+    at = lambda q, l: cq.Workplane(obj=cq.Compound.makeCompound([
+        cq.Solid.makeCylinder(q, l, cq.Vector(r*cos(2*pi*i/n), r*sin(2*pi*i/n), top-INS_D)) for i in range(n)]))
+    full = b.union(at(INS_R+.6, INS_D))      # closes the old mouth and its chamfer first
+    new = full.cut(at(INS_R, INS_D+1))
+    assert abs(full.val().Volume()-new.val().Volume()-n*pi*INS_R**2*INS_D) < .5*n
+    return new
+
+def top_body():
+    """top main body of OpenATC, only its 3 screw holes change. The original file also holds the nut holder"""
+    b = max(importers.importStep(SRC+'/OpenATC-Top-main-body.step').solids().vals(), key=lambda s: s.Volume())
+    return inserts(cq.Workplane(obj=b), BODY_INS, 3, 68)
 
 def screws(b, pts):
     for x, y in pts:
@@ -161,7 +181,7 @@ def coupon():
     return m.translate((-6, -TAIL_Y, 0)).add(b.translate((6, -TAIL_Y, 0)).val()).combine()
 
 if __name__ == '__main__':
-    for n, p, k in (('OpenATC-Modular-Base-holder', base(), 1), ('OpenATC-Head-left', head(), 1), ('OpenATC-End-cap-right', end_cap(), 1),
+    for n, p, k in (('OpenATC-Modular-Base-holder', base(), 1), ('OpenATC-Modular-Top-main-body', top_body(), 1), ('OpenATC-Head-left', head(), 1), ('OpenATC-End-cap-right', end_cap(), 1),
                     ('OpenATC-Cover-pocket', pocket_cover(), 1), ('OpenATC-Cover-head', head_cover(), 1), ('OpenATC-Cover-end-cap', cap_cover(), 1),
                     ('OpenATC-Dovetail-test-coupon', coupon(), 2)):
         assert p.solids().size() == k and all(v.isValid() for v in p.vals()), (n, p.solids().size())
