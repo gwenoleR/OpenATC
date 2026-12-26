@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>OpenATC modular 3D</title>
 <meta name="viewport" content="width=device-width">
-<link rel="icon" href="../assets/icon.svg">
+<link rel="icon" href="../assets/icon.svg?v=260b71d6">
 <style>
 @font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(../assets/fonts/barlow-latin-400-normal.woff2)}
 @font-face{font-family:Barlow;font-weight:500;font-display:swap;src:url(../assets/fonts/barlow-latin-500-normal.woff2)}
@@ -52,8 +52,8 @@ i{width:14px;height:14px;border-radius:3px;flex:none}
 <ul id="parts"></ul>
 <small id="help">Drag to turn, wheel or pinch to zoom, right click or two fingers to move. Springs, sensor, LEDs and beam are simplified. Screws are not drawn. CAD model, nothing has been printed yet.</small>
 </aside>
-<script src="../assets/three.min.js"></script>
-<script src="../assets/OrbitControls.js"></script>
+<script src="../assets/three.min.js?v=9274bbce"></script>
+<script src="../assets/OrbitControls.js?v=02bb4ade"></script>
 <script>{
 const $=i=>document.getElementById(i), PITCH=100, BEAM=106, BY=13.5, SX=-83;
 // id, name, colour, vertical offset in the exploded view (mm)
@@ -134,7 +134,7 @@ const start=()=>{
  $('alarm').addEventListener('click',ev=>{const o=!blink;ev.currentTarget.setAttribute('aria-pressed',o);clearInterval(blink);blink=0;
   if(o){let k=1;amber(true);blink=setInterval(()=>{k^=1;amber(k);draw()},250)}else amber(false);draw()});
  $('reset').addEventListener('click',home);$('top').addEventListener('click',()=>look(0,-.001,1));$('front').addEventListener('click',()=>look(0,-1,0));
- fetch('parts.json').then(x=>{if(!x.ok)throw Error(x.status);return x.json()}).then(a=>{
+ fetch('parts.json?v=e916bd4d').then(x=>{if(!x.ok)throw Error(x.status);return x.json()}).then(a=>{
   for(const p of a){const g=new THREE.BufferGeometry(),l=new THREE.BufferGeometry();
    g.setAttribute('position',new THREE.BufferAttribute(mm(dec(p.v,Int16Array)),3));g.setAttribute('normal',new THREE.BufferAttribute(dec(p.n,Int8Array),3,true));g.setIndex(new THREE.BufferAttribute(dec(p.f,Uint16Array),1));
    l.setAttribute('position',new THREE.BufferAttribute(mm(dec(p.l,Int16Array)),3));geo[p.id]={g,l}}
