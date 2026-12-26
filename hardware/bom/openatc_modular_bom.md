@@ -1,7 +1,7 @@
 # OpenATC modular: parts list
 
 **Nothing has been built with this list yet.** Check the sizes of what you buy against the CAD files.
-How the parts go together: [build guide](https://gwenoler.github.io/OpenATC/build.html), [modular version guide](../../docs/modular.md).
+How the parts go together: [illustrated assembly manual](https://gwenoler.github.io/OpenATC/manual.html), [modular version guide](../../docs/modular.md).
 
 ## Each pocket
 
@@ -26,4 +26,6 @@ Everything in [openatc_bom.md](openatc_bom.md), except that `OpenATC-Modular-Bas
 - 3 x 5 mm LED: green, amber, blue
 - 2 x 1 kOhm and 1 x 330 Ohm resistors for the LEDs
 - 1 x 1 kOhm and 1 x 10 kOhm resistors, pull-ups to 3.3 V for the button and the sensor (needed on ESP32 pins 34 to 39)
-- Shielded 2-wire cable for the button, thin 3-wire cable for the sensor
+- Shielded 2-wire cable for the button (5 mm across at most), thin 3-wire cable for the sensor
+- Thin 2-wire cable to extend the infrared emitter: the Adafruit one is 25 cm long, 2 pockets need at least 45 cm
+- Glue for the LEDs, clear tape for the sensor windows

@@ -20,7 +20,7 @@ This repository is a fork of [sn3ro/OpenATC](https://github.com/sn3ro/OpenATC). 
 | See what it is | [Home page](https://gwenoler.github.io/OpenATC/) | [Modular version guide](docs/modular.md) |
 | Turn the model around, take it apart | [3D view](https://gwenoler.github.io/OpenATC/viewer/) | [SolidCraft and CadQuery sources](hardware/cad/modular) |
 | Watch a tool change | [Video](https://gwenoler.github.io/OpenATC/#video) | [MP4 file](media/animations/openatc-modular-tool-change.mp4) |
-| Print, buy, assemble | [Build guide](https://gwenoler.github.io/OpenATC/build.html) | [STL](hardware/stl/modular), [STEP](hardware/step/modular), [parts list](hardware/bom/openatc_modular_bom.md) |
+| Print, buy, assemble | [Get started](https://gwenoler.github.io/OpenATC/build.html), [illustrated manual](https://gwenoler.github.io/OpenATC/manual.html) | [STL](hardware/stl/modular), [STEP](hardware/step/modular), [parts list](hardware/bom/openatc_modular_bom.md) |
 | Wire, configure, calibrate | [Setup guide](https://gwenoler.github.io/OpenATC/setup.html) | [Macro reference](cnc-config/README.md) |
 
 ## How it works
@@ -56,7 +56,7 @@ The mechanism inside each pocket is the original one, unchanged.
 ## Build it
 
 1. Print the [dovetail test coupon](hardware/stl/modular/OpenATC-Dovetail-test-coupon.stl) (7 g) and check that its halves slide together.
-2. Follow the [build guide](https://gwenoler.github.io/OpenATC/build.html). Each pocket needs the original parts too: [STEP files](hardware/step), [parts list](hardware/bom/openatc_bom.md).
+2. Follow [Get started](https://gwenoler.github.io/OpenATC/build.html), then the [illustrated manual](https://gwenoler.github.io/OpenATC/manual.html). Each pocket needs the original parts too: [STEP files](hardware/step), [parts list](hardware/bom/openatc_bom.md).
 3. Follow the [setup guide](https://gwenoler.github.io/OpenATC/setup.html), then test without a cutter.
 
 ## The original OpenATC
