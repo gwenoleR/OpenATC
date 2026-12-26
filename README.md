@@ -2,6 +2,8 @@
 
 **Open-source modular automatic tool changer (ATC) for hobby CNC routers, using spindle inertia for reliable collet tightening.**
 
+🌐 **Website: [gwenoler.github.io/OpenATC](https://gwenoler.github.io/OpenATC/)** (also [in French](https://gwenoler.github.io/OpenATC/fr/))
+
 OpenATC is a DIY automatic tool-change system designed to be easy to build, easy to retrofit, and fully open for modification.  
 The system uses a unique **inertia-based tightening mechanism**: instead of relying on weak cams or springs, the spindle’s rotational inertia is used to lock the ER20 collet nut with a controlled, sudden deceleration.
 
@@ -18,6 +20,7 @@ pick-up and drop, a tool setter, dust covers and status LEDs. The mechanism of e
 
 > ⚠️ **Status: CAD and simulation only.** Nothing in this modular version has been printed, wired or run on a machine yet.
 
+- [Website with a live 3D model, build guide and setup guide](https://gwenoler.github.io/OpenATC/)
 - [What it is, parts, printing and assembly](docs/modular.md)
 - [Macros for FluidNC and LinuxCNC](cnc-config/README.md)
 - [Parts list](hardware/bom/openatc_modular_bom.md)
