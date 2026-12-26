@@ -5,8 +5,12 @@ How the parts go together: [illustrated assembly manual](https://gwenoler.github
 
 ## Each pocket
 
-Everything in [openatc_bom.md](openatc_bom.md), except that `OpenATC-Modular-Base-holder` replaces `OpenATC-Base-holder`, plus:
+Everything in [openatc_bom.md](openatc_bom.md), except that `OpenATC-Modular-Base-holder` replaces `OpenATC-Base-holder`,
+`OpenATC-Modular-Top-main-body` replaces `OpenATC-Top-main-body` (the nut holder in the same file does not change),
+and the 7 self-tapping screws are **not** needed. Plus:
 
+- 7 x brass heat-set inserts, M3, 5.7 mm long, 4.6 mm across, for a 4.0 mm hole (ruthex RX-M3x5.7 or similar)
+- 7 x M3 x 12 mm socket head screws, 7 x M3 washers (7 mm across)
 - 1 x washer, 25 x 36 mm: drawn in the original CAD files, but missing from the original parts list
 - 1 x OpenATC-Cover-pocket (PETG)
 - 4 x M6 socket head screws to the table, length to suit it

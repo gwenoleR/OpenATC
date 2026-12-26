@@ -61,11 +61,10 @@ for (const [i, x, y] of [[1, 1, 1], [2, -1, 1], [3, -1, -1], [4, 1, -1]]) {
 }
 for (const [i, x, y] of [[1, 1, 0], [2, 0, 1], [3, -1, 0], [4, 0, -1]]) {
   solid.cylinder({ diameter: 3.332, height: 12, base: [42.5 * x, 42.5 * y, -1], operation: "cut", targets: T, name: `Body screw ${i}` });
-  solid.cone({ radius: 1.666, top_radius: 2.066, height: 1.493, base: [42.5 * x, 42.5 * y, 8.507], operation: "cut", targets: T, name: `Body screw lead-in ${i}` } as any);
 }
 tails("Base sockets", "-pitch/2", 1, true, "Base 1");
 tails("Base dovetails", "pitch/2", 1, false, "Base 1");
-expect({ bodies: 1, volume_mm3: 56751.9, bbox: { min: [-50, -47.5, 0], max: [57.5, 47.5, 10] } });
+expect({ bodies: 1, volume_mm3: 56765.4, bbox: { min: [-50, -47.5, 0], max: [57.5, 47.5, 10] } });
 
 // lead-in chamfer on the dovetails, top and bottom
 const e: number[][] = [];
@@ -74,7 +73,7 @@ for (const z of [0, 10]) for (const c of [-23, 23]) {
   e.push([-42.3, c, z], [-46.15, c + 5.994, z], [-46.15, c - 5.994, z]);
 }
 solid.chamfer({ body: "Base 1", edges: e, distance: "lead_in", name: "Dovetail lead-in" });
-expect({ bodies: 1, volume_mm3: 56732.54, tol: 0.00002 });
+expect({ bodies: 1, volume_mm3: 56746.04, tol: 0.00002 });
 
 // cable step under the back edge
 const cut = (n: string, T: string[], corner: any[], l: any, w: any, h: any) => solid.box({ length: l, width: w, height: h, corner, name: n, operation: "cut", targets: T } as any);
@@ -83,6 +82,9 @@ const make = (n: string, body: string, corner: any[], l: any, w: any, h: any) =>
 const hole = (n: string, T: string[], d: any, base: any[], h: any) => solid.cylinder({ diameter: d, height: h, base, operation: "cut", targets: T, name: n } as any);
 function screw(n: string, x: string, y: string, T: string[]) { hole(n, T, 6.6, [x, y, -1], 12); hole(n + " head", T, 11, [x, y, 4], 12); }
 cut("Cable step", T, ["-pitch/2 - 1 mm", "depth/2 - cable", -1], "pitch + 2 mm", "cable + 1 mm", 5);
+// mouths of the 4 cover screws widened for M3 x 5.7 mm heat-set inserts, and a rib between the back one and the cable
+solid.box({ length: "8 mm", width: "1.2 mm", height: "4 mm", corner: ["-4 mm", "depth/2 - cable", 0], operation: "join", targets: T, name: "Cable step rib" } as any);
+for (const [i, x, y] of [[1, 1, 0], [2, 0, 1], [3, -1, 0], [4, 0, -1]]) solid.cylinder({ diameter: 4, height: 7, base: [42.5 * x, 42.5 * y, "base_h - 6.7 mm"], operation: "cut", targets: T, name: `Insert hole ${i}` } as any);
 
 // bead of a cover (d = 2.8) or its groove in a foot (d = 3.6)
 const bar = (n: string, T: string[], operation: string, d: number, x: string, l: number) => {
@@ -201,4 +203,10 @@ for (const [c, o, col] of [["green", "- 10 mm", "#2fbf5b"], ["amber", "", "#ffb0
 // ---- row: one base per pocket ----
 solid.pattern.rectangular({ bodies: ["Base 1"], dir1: [1, 0, 0], count1: "pockets", spacing1: "pitch", name: "Row of bases" } as any);
 solid.pattern.rectangular({ bodies: [C1], dir1: [1, 0, 0], count1: "pockets", spacing1: "pitch", name: "Row of covers" } as any);
-// Then insert the assembly of the original OpenATC parts (one pocket) and repeat its bodies with the same pattern. OpenATC-Modular.sc already holds all of it.
+// Then insert the assembly of the original OpenATC parts (one pocket) and repeat its bodies with the same pattern. OpenATC-Modular.sc already holds all of it. Before repeating them,
+// change the "Top body" of that assembly (OpenATC-Modular-Top-main-body): fill the mouths of its 3 screw holes and drill them for the inserts:
+// for (const [i, a] of [[1, 15], [2, 135], [3, 255]]) {
+//   const p = [28 * Math.cos(a * Math.PI / 180), 28 * Math.sin(a * Math.PI / 180), 81.3], B = ["Top body"];
+//   solid.cylinder({ diameter: 5.2, height: 6.7, base: p, operation: "join", targets: B, name: `Top body screw ${i} filled` } as any);
+//   solid.cylinder({ diameter: 4, height: 7.7, base: p, operation: "cut", targets: B, name: `Top body insert hole ${i}` } as any);
+// }
