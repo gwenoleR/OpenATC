@@ -2,12 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<title>Monter OpenATC modulaire</title>
-<meta name="claude:search" content="Guide de montage du changeur d'outil OpenATC modulaire : pièces à imprimer avec fichiers STL et STEP, pièces à acheter, montage en huit étapes et modification du dessin.">
-<meta name="description" content="Guide de montage du changeur d'outil OpenATC modulaire : pièces à imprimer avec fichiers STL et STEP, pièces à acheter, montage en huit étapes et modification du dessin.">
+<title>Démarrer avec OpenATC modulaire</title>
+<meta name="claude:search" content="Guide de démarrage du changeur d'outil OpenATC modulaire : pièces à imprimer avec fichiers STL et STEP, pièces à acheter, lien vers le manuel illustré et modification du dessin.">
+<meta name="description" content="Guide de démarrage du changeur d'outil OpenATC modulaire : pièces à imprimer avec fichiers STL et STEP, pièces à acheter, lien vers le manuel illustré et modification du dessin.">
 <meta name="viewport" content="width=device-width">
-<meta property="og:title" content="Monter OpenATC modulaire">
-<meta property="og:description" content="Guide de montage du changeur d'outil OpenATC modulaire : pièces à imprimer avec fichiers STL et STEP, pièces à acheter, montage en huit étapes et modification du dessin.">
+<meta property="og:title" content="Démarrer avec OpenATC modulaire">
+<meta property="og:description" content="Guide de démarrage du changeur d'outil OpenATC modulaire : pièces à imprimer avec fichiers STL et STEP, pièces à acheter, lien vers le manuel illustré et modification du dessin.">
 <link rel="alternate" hreflang="en" href="../build.html">
 <link rel="alternate" hreflang="fr" href="build.html">
 <link rel="icon" href="../assets/icon.svg">
@@ -16,10 +16,10 @@
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
 <div class="notice">CAO et simulation seulement. Rien n'a encore été imprimé, câblé ni essayé sur une machine.</div>
-<header class="nav"><div><a class="logo" href="index.html">OpenATC modulaire</a><nav aria-label="Site"><a href="build.html" aria-current=page>Montage</a><a href="setup.html">Réglages</a><a href="../viewer/index.html#fr">Vue 3D</a><a href="https://github.com/gwenoleR/OpenATC">GitHub</a></nav><details class="lang"><summary aria-label="Langue : français"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>FR</summary><div><a href="../build.html" lang="en" hreflang="en">English</a><a href="build.html" lang="fr" hreflang="fr" aria-current="true">Français</a></div></details></div></header>
+<header class="nav"><div><a class="logo" href="index.html">OpenATC modulaire</a><nav aria-label="Site"><a href="build.html" aria-current=page>Démarrer</a><a href="manual.html">Manuel</a><a href="setup.html">Réglages</a><a href="../viewer/index.html#fr">Vue 3D</a><a href="https://github.com/gwenoleR/OpenATC">GitHub</a></nav><details class="lang"><summary aria-label="Langue : français"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>FR</summary><div><a href="../build.html" lang="en" hreflang="en">English</a><a href="build.html" lang="fr" hreflang="fr" aria-current="true">Français</a></div></details></div></header>
 <main id="main">
 
-<section class="band teal"><h1>Le monter</h1><p>Une rangée se compose d'une tête, d'une embase par poste et d'un embout. Elle mesure 15 cm, plus 10 cm par poste.</p>
+<section class="band teal"><h1>Démarrer</h1><p>Une rangée se compose d'une tête, d'une embase par poste et d'un embout. Elle mesure 15 cm, plus 10 cm par poste.</p>
 <nav class="toc" aria-label="Sur cette page"><a href="#print">Imprimer</a><a href="#buy">Acheter</a><a href="#pocket">Dans un poste</a><a href="#assemble">Assembler</a><a href="#design">Modifier le dessin</a></nav></section>
 
 <section class="band doc" id="print"><h2>Imprimer les nouvelles pièces</h2>
@@ -50,10 +50,12 @@
 <li>1 bouton poussoir inox de 16 mm, M16 x 1, tête plate, sans maintien, contacts NO et NF à rupture brusque, avec son écrou</li>
 <li>3 LED de 5 mm : verte, orange, bleue</li>
 <li>Résistances : 3 x 1 kOhm, 1 x 10 kOhm, 1 x 330 Ohm</li>
-<li>Câble blindé 2 fils pour le bouton, câble fin 3 fils pour le capteur</li></ul></div></div></section>
+<li>Câble blindé 2 fils pour le bouton, câble fin 3 fils pour le capteur</li>
+<li>Fil fin 2 conducteurs pour rallonger l'émetteur infrarouge : celui d'Adafruit n'a que 25 cm, il en faut au moins 45 pour 2 postes</li>
+<li>Colle et ruban adhésif transparent</li></ul></div></div></section>
 
 <section class="band doc" id="pocket"><h2>Dans un poste</h2>
-<div class="two top"><div class="parts"><img src="../assets/pocket-exploded.jpg" width="600" height="1575" alt="Vue éclatée d'un poste"><span style="top:7%">Écrou ER20</span><span style="top:19%">Capot haut</span><span style="top:27%">Porte-écrou</span><span style="top:36%">Ressort du haut</span><span style="top:47%">Corps haut</span><span style="top:57.5%">Ressort du bas, rondelle, circlip</span><span style="top:68%">Capot bas</span><span style="top:80%">Corps bas</span><span style="top:85.5%">8 amortisseurs en TPU</span><span style="top:92%">Embase modulaire (nouveau)</span></div>
+<div class="two top"><div class="parts"><img src="../assets/pocket-exploded.png" width="640" height="1880" alt="Vue éclatée d’un poste"><span style="top:4.6%">Écrou ER20</span><span style="top:11.1%">Capot haut</span><span style="top:18.4%">Porte-écrou</span><span style="top:23.9%">Ressort du haut</span><span style="top:33.9%">Corps haut</span><span style="top:46.7%">Rondelle</span><span style="top:51.5%">Ressort du bas</span><span style="top:61.3%">Capot bas</span><span style="top:72.6%">Corps bas</span><span style="top:82.8%">Circlip, monté par dessous</span><span style="top:87.9%">8 amortisseurs en TPU</span><span style="top:92.6%">Embase modulaire (nouveau)</span></div>
 <dl class="defs">
 <dt>Porte-écrou</dt><dd>Il entraîne l'écrou et coulisse dans le corps haut.</dd>
 <dt>Ressort du haut</dt><dd>Il laisse l'écrou s'enfoncer, puis suivre le filetage. Sans lui, l'écrou risque de se visser de travers.</dd>
@@ -64,17 +66,10 @@
 </dl></div>
 <p>Le projet d'origine n'a pas de notice de montage. Ces rôles sont déduits de ses fichiers CAO et de ses macros. Tu peux séparer les pièces dans la <a href="../viewer/index.html#fr">vue 3D</a>.</p></section>
 
-<section class="band doc" id="assemble"><h2>Assembler la rangée</h2><ol>
-<li>Imprime l'éprouvette. Ses deux moitiés doivent s'emboîter à la main, sans jeu. Sinon, change <code>GAP</code> dans <code>openatc_modular.py</code>.</li>
-<li>Monte chaque poste comme pour OpenATC, sur une embase modulaire.</li>
-<li>Découpe la fine peau laissée dans le trou du bouton de la tête, puis fixe le bouton avec son écrou.</li>
-<li>Glisse le récepteur infrarouge dans le poteau de la tête et l'émetteur dans celui de l'embout. Fais descendre les câbles dans les poteaux, puis sous le bord arrière des embases jusqu'à la tête.</li>
-<li>Emboîte la tête, les embases et l'embout par le dessus, puis visse le tout sur la table.</li>
-<li>Ferme les fenêtres des poteaux avec du ruban adhésif transparent. Place les LED dans leur support et <a href="setup.html#wiring">fais le câblage</a>.</li>
-<li>Clipse les capots à la main.</li>
-<li><a href="setup.html#calibrate">Calibre</a>, puis fais les premiers essais sans fraise, la main sur l'arrêt d'urgence.</li></ol>
-<h3>Ajouter un poste plus tard</h3>
-<p>Retire l'embout, emboîte une embase et remets l'embout. Change le nombre de postes dans la macro, puis mesure la position du nouveau dernier poste.</p></section>
+<section class="band doc" id="assemble"><h2>Assembler</h2>
+<div class="two"><div><p>Le <a href="manual.html">manuel illustré</a> montre le montage complet en 21 dessins : un poste, la tête, l'embout, la rangée, puis l'ajout d'un poste. Il indique la visserie et les outils à chaque étape, avec un plan de perçage et un PDF à imprimer.</p>
+<p class="acts"><a class="btn" href="manual.html">Ouvrir le manuel</a></p></div>
+<a href="manual.html"><img src="../assets/manual/step-16.png" width="1200" height="900" loading="lazy" alt="Dessin du manuel : les postes et l'embout descendent sur la rangée"></a></div></section>
 
 <section class="band doc" id="design"><h2>Modifier le dessin</h2>
 <p>Toutes les nouvelles pièces sont décrites dans un seul fichier Python, pour <a href="https://github.com/CadQuery/cadquery">CadQuery</a>. Les fichiers STEP et STL en sortent. Depuis la racine du dépôt :</p>

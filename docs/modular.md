@@ -1,6 +1,6 @@
 # OpenATC modular
 
-The same guide, with pictures, is on the website: [home page](https://gwenoler.github.io/OpenATC/), [build guide](https://gwenoler.github.io/OpenATC/build.html), [setup guide](https://gwenoler.github.io/OpenATC/setup.html), also [in French](https://gwenoler.github.io/OpenATC/fr/).
+The same guide, with pictures, is on the website: [home page](https://gwenoler.github.io/OpenATC/), [get started](https://gwenoler.github.io/OpenATC/build.html), [illustrated assembly manual](https://gwenoler.github.io/OpenATC/manual.html), [setup guide](https://gwenoler.github.io/OpenATC/setup.html), also [in French](https://gwenoler.github.io/OpenATC/fr/).
 
 One block made of a head, one base per pocket and an end cap. Length: 100 mm per pocket + 150 mm, so 35 cm for two pockets.
 
@@ -63,11 +63,14 @@ Masses are for solid plastic, so yours will be lower.
 
 ## Assembly
 
+The [illustrated manual](https://gwenoler.github.io/OpenATC/manual.html) shows every step with a drawing. In short:
+
 1. Print the coupon and check that its two halves slide together by hand without play. If not, change `GAP` in [openatc_modular.py](../hardware/cad/modular/openatc_modular.py).
-2. Build each pocket as for OpenATC, on a modular base.
+2. Build each pocket on a modular base. Fit the circlip from below **before** the bottom body goes on the base: it is out of reach afterwards.
 3. Cut out the thin skin left in the button hole of the head, then fit the button with its nut.
 4. Drop the infrared receiver into the post of the head and the emitter into the post of the end cap. Bring their cables down inside the
-   posts, then under the back edge of the bases to the head.
+   posts, then under the back edge of the bases to the head. Extend the emitter cable first: 2 pockets need at least 45 cm, and 10 cm more per extra pocket.
+   The wires of the button and the LEDs run over the foot of the head. All cables leave at its back left, through the notch of the cover.
 5. Slide the head, the bases and the end cap together from above, then screw everything to the table.
 6. Close the windows of the posts with clear tape. Drop the LEDs into their holder. Wiring: see the [macro guide](../cnc-config/README.md).
 7. Clip the covers on.

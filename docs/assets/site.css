@@ -79,10 +79,10 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .copy{border:0;background:var(--teal);color:#fff;font:500 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:6px;cursor:pointer;margin-bottom:12px}
 .warn{background:light-dark(#ffe6cf,#4a2b10);padding:16px 20px;border-radius:6px;margin-block:0 1em}
 .warn>:last-child{margin-bottom:0}
-.parts{position:relative;max-width:480px;aspect-ratio:480/525;background:var(--teal);border-radius:6px;overflow:hidden;color:#f3f7f5;font-size:15px;line-height:1.15;margin:0 0 28px}
+.parts{position:relative;max-width:480px;aspect-ratio:480/720;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;color:#122b30;font-size:15px;line-height:1.15;margin:0 0 28px}
 .parts img{height:100%;width:auto;position:absolute;left:0}
-.parts span{position:absolute;left:44%;transform:translateY(-50%)}
-.parts span::before{content:"";position:absolute;right:calc(100% + 6px);top:50%;width:18px;height:1px;background:#b5cdcc}
+.parts span{position:absolute;left:58%;transform:translateY(-50%)}
+.parts span::before{content:"";position:absolute;right:calc(100% + 6px);top:50%;width:18px;height:1px;background:#4a6267}
 footer{background:var(--deep);color:#d3e2e0;padding:36px max(5vw,16px);font-size:16px}footer>div{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 56px;justify-content:space-between}footer a{color:#ffc08a}footer p{margin:0}
 @media(max-width:900px){.two,.hero .txt{grid-template-columns:minmax(0,1fr)}.steps,.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.bar .acts{margin:0}}
 @media(max-width:600px){#stage{height:270px}.stack thead{display:none}.stack tr{display:block;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:600}.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--soft)}.parts{font-size:13px}}
@@ -91,3 +91,16 @@ footer{background:var(--deep);color:#d3e2e0;padding:36px max(5vw,16px);font-size
 @media(min-width:901px){.doc>.defs{columns:2;column-gap:clamp(24px,5vw,72px)}.doc>.defs dt{break-after:avoid}.doc>.defs dd{break-inside:avoid}}
 .defs+p{margin-top:14px}.warn>p{max-width:70ch}
 @media(max-width:600px){.nav nav{order:3;width:100%}:lang(fr) .stack td[data-l]::before{content:attr(data-l) " : "}}
+/* assembly manual */
+.manual{list-style:none;padding:0;max-width:none!important;padding-inline-end:0!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,4vw,56px) clamp(20px,3vw,40px);margin:24px 0 0}
+.manual li{margin:0;scroll-margin-top:20px}.manual img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:6px;margin-bottom:16px}
+.manual h3{display:flex;align-items:baseline;gap:12px;font-size:22px}.manual h3 b{font:600 38px/1 "Barlow Condensed",Barlow,sans-serif;min-width:1ch}
+.manual p{margin:0 0 .6em}.manual .need{color:var(--soft);font-weight:500}.manual .care{background:light-dark(#ffe6cf,#4a2b10);padding:10px 14px;border-radius:6px;font-weight:500}
+.tools{columns:2;column-gap:40px;max-width:none}.tools li{break-inside:avoid}
+.planbox{background:#fff;border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto;margin-bottom:1em}
+.plan{display:block;width:100%;min-width:560px;height:auto;font:500 19px Barlow,sans-serif}.plan text{text-anchor:middle;fill:#122b30}
+.plan rect{fill:#f2f5f5;stroke:#122b30;stroke-width:2}.plan path{fill:none;stroke:#122b30;stroke-width:1.5}.plan .ax{fill:#fff;stroke:#122b30;stroke-width:1.5}.plan .h{fill:#ff9540;stroke:#122b30;stroke-width:2}
+@media(max-width:700px){.manual{grid-template-columns:minmax(0,1fr)}.tools{columns:1}}
+@media print{:root{color-scheme:light}@page{size:A4;margin:12mm}body{font-size:9.5pt;line-height:1.35}.nav,footer,.toc,.acts,.skip{display:none}
+ .band{padding:0 0 5mm}.doc{padding-block:4mm}.teal,.notice{background:none;color:#000;text-align:left;padding-inline:0}.teal p{color:#000}h1{font-size:26pt}h2{font-size:18pt;break-after:avoid}h3{break-after:avoid}
+ .manual{gap:4mm 8mm;margin-top:2mm}.doc>p:has(+.manual){break-after:avoid}.manual li,.warn,.planbox,#plan{break-inside:avoid}.manual img{margin-bottom:2mm;max-height:50mm;border-color:#999}.manual h3{font-size:12pt;gap:2.5mm}.manual h3 b{font-size:20pt}.manual p{margin-bottom:1mm}.manual .care,.warn{border:1px solid #000;background:none;padding:1.5mm 2.5mm}a{color:inherit}}

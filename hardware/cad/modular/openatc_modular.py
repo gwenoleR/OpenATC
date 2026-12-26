@@ -106,7 +106,8 @@ def head_cover():
     # funnel: room for a nut down to the beam, then for a cutter. It keeps the chips away from the rest
     c = c.union(duct(PITCH/2-POST_L+.5, -.2)).union(funnel(1.2, C_END)).intersect(outer(-HEAD_L-C_GAP-C_SIDE, -.2, C_END)).cut(funnel(0, C_END+1))
     c = c.cut(slit(PITCH/2-POST_L, 0)).cut(leds(2.9, C_END-5, C_END+1))
-    return c.cut(box(-HEAD_L-5, -HEAD_L+1, 38, 47, 0, 7))                      # way out of the cables
+    # way out of the cables, open at the bottom: sensor wires under the foot, button and LED wires over it (14 x 8 mm)
+    return c.cut(box(-HEAD_L-5, -HEAD_L+1, 34, 47.5+C_GAP, 0, H+8))
 
 def funnel(t, top):
     p = [(0, 10.5 if t else 0), (11.5+t, 10.5 if t else 0), (11.5+t, 88.5), (21+t, 98), (21+t, top), (0, top)]

@@ -173,7 +173,8 @@ funnel("Funnel", "join", 1.2, 10.5, "end_top"); soften(CH, "edges", AH, 49.9, "e
 funnel("Funnel inside", "cut", 0, 0, "(end_top + 1 mm)");
 slot(CH, "-post_l", "post_l - pitch/2");
 leds("LED passage", [CH], 5.8, "end_top - 5 mm", 6);
-cut("Cable exit", [CH], ["-pitch/2 - head_l - 5 mm", 38, 0], 6, 9, 7);
+// open at the bottom: sensor wires leave under the foot, button and LED wires over it
+cut("Cable exit", [CH], ["-pitch/2 - head_l - 5 mm", 34, 0], 6, "depth/2 + 0.8 mm - 34 mm", "base_h + 8 mm");
 cover(CC, `(${E} + 0.2 mm)`, "(cap_l + 1.8 mm)", "end_top", [10.3, 0.5], 16, AC);
 duct(CC, `${E} + 0.2 mm`, "post_r - pitch/2 - 0.7 mm"); soften(CC, "edges", AC, 49.9, "edge");
 slot(CC, E, "post_r - pitch/2");
