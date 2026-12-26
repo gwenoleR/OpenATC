@@ -1,0 +1,27 @@
+# OpenATC modular: parts list
+
+**Nothing has been built with this list yet.** Check the sizes of what you buy against the CAD files.
+
+## Each pocket
+
+Everything in [openatc_bom.md](openatc_bom.md), except that `OpenATC-Modular-Base-holder` replaces `OpenATC-Base-holder`, plus:
+
+- 1 x OpenATC-Cover-pocket (PETG)
+- 4 x M6 socket head screws to the table, length to suit it
+
+## Once per row, printed (PETG)
+
+- 1 x OpenATC-Head-left
+- 1 x OpenATC-End-cap-right
+- 1 x OpenATC-Cover-head
+- 1 x OpenATC-Cover-end-cap
+
+## Once per row, bought
+
+- 6 x M6 socket head screws to the table (4 for the head, 2 for the end cap)
+- 1 x 5 mm infrared break-beam pair in 20 x 10 x 8 mm housings, 3.3 V open-collector receiver, for example Adafruit 2168
+- 1 x 16 mm stainless push button, M16 x 1, flat head, momentary, NO and NC snap contacts, with its nut
+- 3 x 5 mm LED: green, amber, blue
+- 2 x 1 kOhm and 1 x 330 Ohm resistors for the LEDs
+- 1 x 1 kOhm and 1 x 10 kOhm resistors, pull-ups to 3.3 V for the button and the sensor (needed on ESP32 pins 34 to 39)
+- Shielded 2-wire cable for the button, thin 3-wire cable for the sensor
