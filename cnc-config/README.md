@@ -2,11 +2,14 @@
 
 One sequence for FluidNC and LinuxCNC. The number of pockets is a single setting (`pockets`).
 
-**Status: simulated only.** `tests/simulate.py` replays the macros on a simple machine model written for this
+**Status: simulated only.** [tests/simulate.py](tests/simulate.py) replays the macros on a simple machine model written for this
 project, not on the real firmwares. Nothing has run on a machine yet. Start without a cutter, hand on the emergency stop.
 
-- `fluidnc/openatc_change.nc`: the source. Fill in the settings, then set `configured` to 1.
-- `linuxcnc/openatc_change.ngc`: generated from the FluidNC file by `tests/derive_linuxcnc.py`.
+New here? The [setup guide](https://gwenoler.github.io/OpenATC/setup.html) on the website is shorter. This page is the full reference. For the parts and the assembly, see the
+[modular version guide](../docs/modular.md).
+
+- [fluidnc/openatc_change.nc](fluidnc/openatc_change.nc): the source. Fill in the settings, then set `configured` to 1.
+- [linuxcnc/openatc_change.ngc](linuxcnc/openatc_change.ngc): generated from the FluidNC file by [tests/derive_linuxcnc.py](tests/derive_linuxcnc.py).
 
 The other files in `linuxcnc/` are the original OpenATC macros. The new one replaces them: do not mix them.
 
@@ -130,4 +133,4 @@ REMAP=M6 modalgroup=6 ngc=openatc_change
 
 ## License
 
-MIT, like OpenATC. Sequence and default values come from the original LinuxCNC macros by sn3ro.
+[MIT](../LICENSE), like OpenATC. Sequence and default values come from the original LinuxCNC macros by [sn3ro](https://github.com/sn3ro/OpenATC).

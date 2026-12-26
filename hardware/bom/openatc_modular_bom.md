@@ -1,11 +1,13 @@
 # OpenATC modular: parts list
 
 **Nothing has been built with this list yet.** Check the sizes of what you buy against the CAD files.
+How the parts go together: [build guide](https://gwenoler.github.io/OpenATC/build.html), [modular version guide](../../docs/modular.md).
 
 ## Each pocket
 
 Everything in [openatc_bom.md](openatc_bom.md), except that `OpenATC-Modular-Base-holder` replaces `OpenATC-Base-holder`, plus:
 
+- 1 x washer, 25 x 36 mm: drawn in the original CAD files, but missing from the original parts list
 - 1 x OpenATC-Cover-pocket (PETG)
 - 4 x M6 socket head screws to the table, length to suit it
 

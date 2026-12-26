@@ -1,5 +1,7 @@
 # OpenATC modular
 
+The same guide, with pictures, is on the website: [home page](https://gwenoler.github.io/OpenATC/), [build guide](https://gwenoler.github.io/OpenATC/build.html), [setup guide](https://gwenoler.github.io/OpenATC/setup.html), also [in French](https://gwenoler.github.io/OpenATC/fr/).
+
 One block made of a head, one base per pocket and an end cap. Length: 100 mm per pocket + 150 mm, so 35 cm for two pockets.
 
 ![Front view](../media/renders/openatc-modular-front.png)
@@ -34,7 +36,8 @@ Feedback from a real build is very welcome, good or bad.
 - **Dust covers** clipped over the bases, cables hidden inside. The mouth of the pockets stays open.
 - **Three status LEDs:** power, change in progress (blinks when the macro stops on an error), button pressed.
 
-The mechanism of the pockets is the original one. Print it and buy its parts as described for OpenATC.
+The mechanism of the pockets is the original one. Print it from the [original STEP files](../hardware/step) and buy its parts from
+the [original parts list](../hardware/bom/openatc_bom.md). What to buy for the row itself is in the [modular parts list](../hardware/bom/openatc_modular_bom.md).
 
 ## Limits
 
@@ -45,7 +48,7 @@ The mechanism of the pockets is the original one. Print it and buy its parts as 
 
 ## Printing
 
-PETG, no supports. Feet as drawn, covers upside down. Files: `hardware/stl/modular` and `hardware/step/modular`.
+PETG, no supports. Feet as drawn, covers upside down. Files: [STL](../hardware/stl/modular) and [STEP](../hardware/step/modular).
 Masses are for solid plastic, so yours will be lower.
 
 | Part | Quantity | Mass |
@@ -60,7 +63,7 @@ Masses are for solid plastic, so yours will be lower.
 
 ## Assembly
 
-1. Print the coupon and check that its two halves slide together by hand without play. If not, change `GAP` in `openatc_modular.py`.
+1. Print the coupon and check that its two halves slide together by hand without play. If not, change `GAP` in [openatc_modular.py](../hardware/cad/modular/openatc_modular.py).
 2. Build each pocket as for OpenATC, on a modular base.
 3. Cut out the thin skin left in the button hole of the head, then fit the button with its nut.
 4. Drop the infrared receiver into the post of the head and the emitter into the post of the end cap. Bring their cables down inside the
@@ -72,15 +75,15 @@ Masses are for solid plastic, so yours will be lower.
 
 ## 3D view
 
-`docs/viewer` is a small interactive view: number of pockets, exploded view, section. Serve it over HTTP, for example with
-`python -m http.server` in that folder, then open `http://localhost:8000`.
+[Open the 3D view](https://gwenoler.github.io/OpenATC/viewer/): number of pockets, exploded view, section. To run it on your computer, serve the `docs` folder over HTTP, for example with
+`python -m http.server` in that folder, then open `http://localhost:8000/viewer/`. The whole website is in the same folder.
 
 ## Changing the design
 
-- `hardware/cad/modular/openatc_modular.py`: all new parts in Python with [CadQuery](https://github.com/CadQuery/cadquery). From the root of the repository:
+- [openatc_modular.py](../hardware/cad/modular/openatc_modular.py): all new parts in Python with [CadQuery](https://github.com/CadQuery/cadquery). From the root of the repository:
   `python hardware/cad/modular/openatc_modular.py hardware/step <output folder>`. This is what the STEP and STL files come from.
-- `hardware/cad/modular/OpenATC-Modular.sc`: the same block, native and parametric, for SolidCraft. `openatc_modular.solidcraft.ts` is the script that builds the new parts there.
+- [OpenATC-Modular.sc](../hardware/cad/modular/OpenATC-Modular.sc): the same block, native and parametric, for SolidCraft. [openatc_modular.solidcraft.ts](../hardware/cad/modular/openatc_modular.solidcraft.ts) is the script that builds the new parts there.
 
 ## License
 
-MIT, like OpenATC. Original design by sn3ro.
+[MIT](../LICENSE), like OpenATC. Original design by [sn3ro](https://github.com/sn3ro/OpenATC).
