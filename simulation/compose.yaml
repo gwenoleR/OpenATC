@@ -1,0 +1,10 @@
+services:
+  openatc-sim:
+    build:
+      context: ..
+      dockerfile: simulation/Dockerfile
+    init: true
+    shm_size: 256m
+    environment:
+      OPENATC_LANG: ${OPENATC_LANG:-en}
+    ports: ["127.0.0.1:6080:6080"]

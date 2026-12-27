@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: MIT
+# The simulated changer, joined to LinuxCNC like the real one would be
+loadusr -Wn plant ./openatc_plant.py --auto
+net Xpos => plant.x
+net Ypos => plant.y
+net Zpos => plant.z
+net spindle-cmd spindle.0.speed-out => plant.rpm
+# The two inputs that the macro reads
+net beam plant.beam => motion.digital-in-00
+net setter plant.open => motion.probe-input

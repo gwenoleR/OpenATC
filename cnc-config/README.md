@@ -7,6 +7,8 @@ project. They also ran on the real code of FluidNC 4.1.1 and LinuxCNC 2.9.10, on
 That covers the reading of the file, the moves, the stops and the length offset. It says nothing about the mechanics, the tightening,
 the electrical noise or the speed of an ESP32. Start without a cutter, hand on the emergency stop.
 
+To watch the macro run in the real LinuxCNC on a 3D machine, faults included: [simulation](../simulation).
+
 New here? The [setup guide](https://gwenoler.github.io/OpenATC/setup.html) on the website is shorter. This page is the full reference. For the parts and the assembly, see the
 [modular version guide](../docs/modular.md).
 

@@ -1,0 +1,15 @@
+# SPDX-License-Identifier: MIT
+# The 3D window. It only reads, except the fault to simulate and the reset
+loadusr -Wn view ./openatc_view.py
+net Xpos => view.x
+net Ypos => view.y
+net Zpos => view.z
+net spindle-now plant.rpm-now => view.rpm
+net beam => view.beam
+net setter => view.open
+net lamp motion.analog-out-01 => view.lamp
+net nut plant.nut => view.nut
+net threaded plant.threaded => view.threaded
+net tip plant.tip => view.tip
+net fault view.fault => plant.fault
+net reset view.reset => plant.reset

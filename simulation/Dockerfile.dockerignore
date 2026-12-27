@@ -1,0 +1,4 @@
+*
+!docs/viewer/parts.json
+!cnc-config/linuxcnc/openatc_change.ngc
+!simulation

@@ -1,0 +1,25 @@
+(SPDX-License-Identifier: MIT)
+(OpenATC: two tools, one Z zero. T1 M6 and T2 M6 run the real macro)
+G21 G90 G54 G17
+G10 L2 P1 X60 Y170 Z-53 (zero on the top of the stock)
+T1 M6
+S12000 M3
+G0 X20 Y20
+G0 Z5
+G1 Z-2 F600
+G1 X110 F2500
+G1 Y140
+G1 X20
+G1 Y20
+G0 Z5
+M5
+T2 M6
+S12000 M3
+G0 X160 Y80
+G0 Z5
+G1 Z-2 F600
+G2 X160 Y80 I45 J0 F2500
+G0 Z5
+M5
+G53 G0 Z-1
+M30
