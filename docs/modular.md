@@ -82,11 +82,11 @@ The filament column comes from a slicer (5 walls and 40 % for the mechanism). Th
 | End cap | 4 | 25 % | Upside down, its top on the bed | No | 151 g at most |
 | Pocket cover | 3 | 15 % | Upside down | No | 66 g |
 | Props, plugs, tube wrench | 4 | 25 % | Prop flat on its back, plug and wrench as drawn | No | 58 g in all |
-| 8 shock absorbers, TPU 95A | 4 | 100 % | Flat | No | 4 g for 8 |
+| 8 shock absorbers in TPU 95A, only if you do not use the belt | 4 | 100 % | Flat | No | 4 g for 8 |
 
 - Add walls rather than infill to the parts of the mechanism. They take the shocks and hold the inserts. Keep the fan low.
 - Turn on elephant foot compensation, about 0.15 mm. Print the coupon with the same settings as the bases: it checks their 0.2 mm clearance.
-- The original project only says TPU for the shock absorbers. 95A is our suggestion.
+- No need to print TPU: 8 pieces of round polyurethane belt, 7 mm across and 9.3 mm long, fit in place of the shock absorbers. See the [modular parts list](../hardware/bom/openatc_modular_bom.md). If you print them, the original project only says TPU, and 95A is our suggestion.
 - The 2.4 mm walls of the head and of the end cap are 6 lines of 0.4 mm, so they come out solid. Their masses are worked out from the volume, not sliced. The bed must take 120 x 100 mm, 114 mm high.
 - 2 pockets take about 1.3 kg of filament, and 95 to 100 hours at 40 to 80 mm/s. A fast printer takes less.
 

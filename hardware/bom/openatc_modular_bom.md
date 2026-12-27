@@ -7,10 +7,12 @@ How the parts go together: [illustrated assembly manual](https://gwenoler.github
 
 Everything in [openatc_bom.md](openatc_bom.md), except that `OpenATC-Modular-Base-holder` replaces `OpenATC-Base-holder`,
 `OpenATC-Modular-Top-main-body` replaces `OpenATC-Top-main-body` (the nut holder in the same file does not change),
-and the 7 self-tapping screws are **not** needed. Plus:
+the 7 self-tapping screws are **not** needed, and the 8 TPU shock absorbers can be replaced by pieces of belt. Plus:
 
 - 7 x brass heat-set inserts, M3, 5.7 mm long, 4.6 mm across, for a 4.0 mm hole (ruthex RX-M3x5.7 or similar)
 - 7 x M3 x 12 mm socket head screws, 7 x M3 washers (7 mm across)
+- 80 mm of round polyurethane drive belt, 7 mm across, about 90 Shore A, solid (not reinforced), cut into 8 pieces of 9.3 mm. They replace the 8 `OpenATC-Shock-absorber` in TPU,
+  which still fit if you prefer to print them. Checked in CAD for a belt of 7.0 mm. These belts are usually within 0.2 mm: one of 7.2 mm is slightly pinched under the bottom cover
 - 1 x washer, 25 x 36 mm: drawn in the original CAD files, but missing from the original parts list
 - 1 x OpenATC-Cover-pocket (PETG)
 - 4 x M6 socket head screws to the table, length to suit it
