@@ -44,8 +44,11 @@ the [original parts list](../hardware/bom/openatc_bom.md). What to buy for the r
 
 - Up to 4 pockets with the 5 mm beam pair used here (about 50 cm of range). Beyond, use a stronger through-beam sensor.
 - The spindle must be able to turn in both directions.
-- The longest cutter must clear 115 mm above the table. The pockets themselves are 93 mm high.
-- More than 50 mm away from the spindle axis, nothing may come lower than 45 mm above the spindle nose (Z carriage, dust shoe).
+- The longest cutter must clear 115 mm above the table. The pockets themselves are 93 mm high. The spindle nose must rise to 115 mm plus the length
+  of your longest tool below the nose, about 165 to 180 mm, with 120 mm of Z travel or more. If that is too much, screw the row lower than the table top.
+- Cutters up to 16 mm across and 77 mm below the nut. The nut must be an ER20-A, with a 30 mm hexagon.
+- More than 50 mm away from the spindle axis, nothing may come lower than 45 mm above the spindle nose (Z carriage, dust shoe). A dust shoe fixed to the spindle must come off before each change.
+- The whole list, to go through before you print: [Check your machine first](https://gwenoler.github.io/OpenATC/build.html#machine).
 
 ## Printing
 
@@ -101,9 +104,9 @@ The [illustrated manual](https://gwenoler.github.io/OpenATC/manual.html) shows e
    each one followed by its prop. Push the LEDs in from below. Close the windows of the posts with clear tape. Extend the emitter cable first: 2 pockets need at least 45 cm, and 10 cm more per extra pocket.
    All cables leave at the back left of the head. Do the wiring and test it before the next step: see the [macro guide](../cnc-config/README.md).
 5. Lay the emitter cable on the table along the back, slide the head, the bases and the end cap together over it, then screw everything to the table from the top.
-   The hex key (5 mm) must be at least 12 cm long.
+   The hex key (5 mm) must be at least 12 cm long. Tighten to 1 to 1.5 Nm only and check again the next day: the plastic under the heads is thin.
 6. Clip the pocket covers on and push a plug into each screw way.
-7. Calibrate, then make the first tests **without a cutter, hand on the emergency stop**.
+7. Calibrate, then follow the [first tests](https://gwenoler.github.io/OpenATC/setup.html#test) step by step, **hand on the emergency stop**: speeds, 20 changes with a blunt pin, torque, wear, slip.
 
 To repair something in the head, remove the cover of pocket 1, the 3 plugs and the 3 screws, then lift the head. The end cap lifts on its own, with 2 screws.
 

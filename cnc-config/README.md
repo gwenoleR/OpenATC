@@ -140,6 +140,19 @@ user_outputs:                # only for the amber LED, see `lamp`
 Keep both delays: without them a job starts cutting before the spindle is up to speed. FluidNC scales them with the speed change,
 so they add only about 0.1 to 0.3 s to each step at the low speeds of a tool change.
 
+## Spindle drive
+
+The change runs the spindle at 200 to 750 rpm, forward and reverse. On a 24,000 rpm, 400 Hz spindle with a 0-10 V input, 650 rpm is 10.8 Hz and
+0.27 V, and 200 rpm is 3.3 Hz and 0.08 V (calculated, not measured). So, in the drive: minimum frequency down to 3 Hz, reverse allowed, forward and
+reverse wired through relays or optocouplers. Measure the real speeds with a tachometer and correct them with points in `speed_map`: the tightening
+energy grows with the square of the speed. The drive is still powered for about 0.1 s after the dogs lock: if it trips, the controller does not
+know, so look at its display or wire its fault relay to an input. Details: [Spindle drive](https://gwenoler.github.io/OpenATC/setup.html#drive).
+
+## First tests
+
+Follow the seven steps of the [setup guide](https://gwenoler.github.io/OpenATC/setup.html#test): inputs, speeds, 20 changes with a blunt pin in the collet
+(never an empty collet), loosening torque with a torque wrench, wear after 50 changes, slip of a 6 mm cutter (less than 0.05 mm after a pass), then repeatability of the tool setter.
+
 ## LinuxCNC
 
 Option: `lamp` is a `motion.analog-out-NN`; connect it to a `pwmgen` in HAL (2 Hz).

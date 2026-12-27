@@ -44,7 +44,9 @@ The mechanism inside each pocket is the original one, unchanged.
 ### Limits
 
 - The spindle must be able to turn in both directions, with its speed set by the controller.
-- The longest cutter must clear 115 mm above the table.
+- The longest cutter must clear 115 mm above the table: the spindle nose rises to about 165 to 180 mm, with 120 mm of Z travel or more.
+- A dust shoe fixed to the spindle does not pass. Cutters up to 16 mm across.
+- Check the whole list before you print: [Check your machine first](https://gwenoler.github.io/OpenATC/build.html#machine).
 - Up to 4 pockets with the 5 mm beam sensor. Longer rows need a stronger one.
 - Plain GRBL cannot run the macros.
 

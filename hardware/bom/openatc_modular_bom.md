@@ -13,9 +13,13 @@ the 7 self-tapping screws are **not** needed, and the 8 TPU shock absorbers can 
 - 7 x M3 x 12 mm socket head screws, 7 x M3 washers (7 mm across)
 - 80 mm of round polyurethane drive belt, 7 mm across, about 90 Shore A, solid (not reinforced), cut into 8 pieces of 9.3 mm. They replace the 8 `OpenATC-Shock-absorber` in TPU,
   which still fit if you prefer to print them. Checked in CAD for a belt of 7.0 mm. These belts are usually within 0.2 mm: one of 7.2 mm is slightly pinched under the bottom cover
-- 1 x washer, 25 x 36 mm: drawn in the original CAD files, but missing from the original parts list
+- 1 x shim washer, 25 x 35 x 1 mm, DIN 988. The original CAD files show 25 x 36 mm, which is not a standard size, and the original parts list leaves it out
+- The 2 springs of the original list (30 mm outside, 1.6 mm wire, 25 mm free length) must have **5 coils at most in all**: solid height under 8 mm, about 1 to 1.4 N/mm in steel.
+  Worked out from the CAD files, not tested: the bottom spring is squeezed down to about 8 mm when the dogs engage, and a spring with more coils goes solid before that
+- 1 x ER20 nut with a 30 mm hexagon (type A, sold as ER20-A) and 1 collet per tool. Slotted, mini and smooth balanced nuts do not fit the nut holder
+- A little PTFE or silicone grease for the centre tube
 - 1 x OpenATC-Cover-pocket (PETG)
-- 4 x M6 socket head screws to the table, length to suit it
+- 4 x M6 socket head screws to the table, length to suit it. Tighten them to 1 to 1.5 Nm only: 4 mm of plastic under the head
 
 ## Once per row, printed (PETG)
 

@@ -20,9 +20,21 @@
 <main id="main">
 
 <section class="band teal"><h1>Démarrer</h1><p>Une rangée se compose d'une tête, d'une embase par poste et d'un embout. Elle mesure 15 cm, plus 10 cm par poste.</p>
-<p class="acts"><a class="btn" href="../downloads/openatc-modular-fr.zip?v=6a220687" download>Tout télécharger (ZIP)</a></p>
+<p class="acts"><a class="btn" href="../downloads/openatc-modular-fr.zip?v=50cfa74c" download>Tout télécharger (ZIP)</a></p>
 <p class="acts-note">Les STL de toutes les pièces, les macros FluidNC et LinuxCNC, et les guides en PDF : réglages d'impression, montage, réglages de la machine et zéro Z.</p>
-<nav class="toc" aria-label="Sur cette page"><a href="#print">Imprimer</a><a href="#buy">Acheter</a><a href="#pocket">Dans un poste</a><a href="#assemble">Assembler</a><a href="#design">Modifier le dessin</a></nav></section>
+<nav class="toc" aria-label="Sur cette page"><a href="#machine">Vérifier ta machine</a><a href="#print">Imprimer</a><a href="#buy">Acheter</a><a href="#pocket">Dans un poste</a><a href="#assemble">Assembler</a><a href="#design">Modifier le dessin</a></nav></section>
+
+<section class="band doc" id="machine"><h2>Vérifie d'abord ta machine</h2>
+<p>Parcours cette liste avant d'imprimer 1,3 kg de plastique. Les chiffres sont calculés d'après les fichiers CAO, pas mesurés sur une machine.</p>
+<dl class="defs">
+<dt>Hauteur sous la broche</dt><dd>La plus longue fraise doit passer à 115 mm au-dessus de la surface où la rangée est vissée. Le nez de broche doit donc monter à 115 mm plus la longueur de ton plus long outil sous le nez. L'écrou dépasse d'environ 12 mm sous le nez : avec une fraise qui sort de 40 à 55 mm de l'écrou, cela fait 165 à 180 mm. Course Z nécessaire : 120 mm, plus l'écart de longueur entre ton outil le plus long et le plus court.</dd>
+<dt>Pas assez de hauteur ?</dt><dd>Visse la rangée plus bas que le dessus de la table, sur une équerre en bout de table ou dans une réservation. Chaque millimètre gagné vers le bas est un millimètre de hauteur et de course en moins.</dd>
+<dt>Buse d'aspiration</dt><dd>À plus de 50 mm de l'axe de la broche, rien ne doit descendre à moins de 45 mm au-dessus du nez. Une buse fixée à la broche ne passe pas, et sa brosse pourrait couper le faisceau infrarouge, qui passe à 13,5 mm de l'axe. Dépose-la avant chaque changement, avec des aimants par exemple, ou prends une buse portée par le chariot Z qui reste à l'écart.</dd>
+<dt>Broche et variateur</dt><dd>Une broche ER20. La carte doit commander sa vitesse et son sens : avant, arrière, et des vitesses stables de 200 à 750 tr/min. Voir <a href="setup.html#drive">Variateur de broche</a>.</dd>
+<dt>Carte de commande</dt><dd>FluidNC ou LinuxCNC, avec des fins de course pour la prise d'origine : toutes les positions sont en coordonnées machine. GRBL seul ne peut pas lancer la macro. Il faut 2 entrées libres (capteur, palpeur), 1 sortie pour la marche arrière, et 1 de plus pour la LED orange si tu la veux.</dd>
+<dt>Fraises</dt><dd>Jusqu'à 16 mm de diamètre, la largeur du passage dans un poste, et jusqu'à 77 mm sous l'écrou. Plus longues, il faut un trou dans la table sous le poste. Plus larges, elles se changent à la main.</dd>
+<dt>Place sur la table</dt><dd>100 mm de profondeur, 150 mm de long plus 100 mm par poste, et un couloir libre le long d'un côté pour l'aller et le retour de la broche.</dd>
+</dl></section>
 
 <section class="band doc" id="print"><h2>Imprimer les pièces</h2>
 <p>Ces pièces sont en PETG. Les masses sont celles de pièces pleines, donc les tiennes seront plus légères. Les <a href="#settings">réglages d'impression</a> sont plus bas.</p>
@@ -74,10 +86,11 @@
 <li>80 mm de courroie ronde en polyuréthane, diamètre 7 mm, environ 90 Shore A, pleine (pas la version renforcée). Coupée en 8 bouts de 9,3 mm, elle fait les amortisseurs. Un mètre suffit pour 12 postes</li>
 <li>7 inserts à chaud en laiton M3, longueur 5,7 mm, diamètre 4,6 mm, pour trou de 4,0 mm (ruthex RX-M3x5.7 ou équivalent)</li>
 <li>7 vis M3 x 12 mm à tête cylindrique six pans creux et 7 rondelles M3 de 7 mm. Elles remplacent les vis autotaraudeuses d'OpenATC</li>
-<li>2 ressorts de compression, 30 mm extérieur, fil de 1,6 mm, 25 mm de long à vide</li>
-<li>1 rondelle de 25 x 36 mm. Elle est dans les fichiers CAO mais pas dans la liste d'origine</li>
+<li>2 ressorts de compression, 30 mm extérieur, fil de 1,6 mm, 25 mm de long à vide, <strong>5 spires au plus en tout</strong> : longueur à bloc sous 8 mm, environ 1 à 1,4 N/mm en acier. C'est un calcul d'après les fichiers CAO, pas un essai : le ressort du bas est comprimé jusqu'à 8 mm environ quand les crabots s'engagent, et un ressort qui a plus de spires vient à bloc avant</li>
+<li>1 rondelle d'ajustage de 25 x 35 x 1 mm, DIN 988. Les fichiers CAO montrent 25 x 36 mm, qui n'est pas une taille courante, et la liste d'origine l'oublie</li>
 <li>4 vis M6 à tête cylindrique six pans creux, dans la table</li>
-<li>1 écrou ER20 et 1 pince par outil</li></ul></div>
+<li>1 écrou ER20 à six pans de 30 mm (type A, vendu comme ER20-A) et 1 pince par outil. Les écrous crénelés, mini ou lisses équilibrés n'entrent pas dans le porte-écrou</li>
+<li>Un peu de graisse PTFE ou silicone pour le tube central, où le plastique tourne sur le plastique</li></ul></div>
 <div><h3>Une fois par rangée</h3><ul>
 <li>5 vis M6 à tête cylindrique six pans creux, dans la table : 3 pour la tête, 2 pour l'embout</li>
 <li>1 paire de barrage infrarouge 5 mm, en boîtiers de 20 x 10 x 8 mm, récepteur 3,3 V à collecteur ouvert, par exemple Adafruit 2168</li>
