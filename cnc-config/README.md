@@ -83,7 +83,7 @@ The head and the end cap are 114 mm high: `z_safe` must bring the longest cutter
 
 The head and the end cap are closed boxes: the button, the LEDs, the sensors and their wires are inside, and a plug closes each screw way.
 One cover per pocket clips by hand on its base and hides the table screws and the cable. Adding a pocket adds one cover. Pull it straight
-up, with no tool in the spindle. Close the windows of the posts with clear tape. Print everything upside down, without supports. The mouth of the pockets stays open: chips can fall into the parked nuts. Clean them before each job.
+up, with no tool in the spindle. Close the windows of the posts with clear tape. Print everything without supports, as the STL files are turned: upside down. The mouth of the pockets stays open: chips can fall into the parked nuts. Clean them before each job.
 
 ## Tool setter
 

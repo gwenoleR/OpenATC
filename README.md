@@ -82,7 +82,7 @@ OpenATC/
 │  ├─ step/          original parts
 │  │  └─ modular/    modular parts
 │  ├─ stl/           original parts still used by the modular version
-│  │  └─ modular/    modular parts, ready to slice
+│  │  └─ modular/    modular parts, turned the right way, ready to slice
 │  └─ bom/           parts lists, original and modular
 ├─ cnc-config/
 │  ├─ fluidnc/       modular macro (the source)

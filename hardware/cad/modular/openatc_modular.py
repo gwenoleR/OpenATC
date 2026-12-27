@@ -1,6 +1,8 @@
 """OpenATC modular - printed parts added to OpenATC (https://github.com/sn3ro/OpenATC), MIT License.
 Usage: python openatc_modular.py <folder of the original STEP files> <output folder>    (needs cadquery)
-Bases print as drawn. Head, end cap and covers print upside down, top on the bed. No supports."""
+The STEP files keep the position of each part in the assembly. The STL files are turned the way they print, standing on z = 0:
+slice them as they are. It also writes the STL files of the original parts that are still used: they go to hardware/stl, the others
+to hardware/stl/modular. Then run docs/make_package.py."""
 import sys
 from math import cos, pi, sin, sqrt
 import cadquery as cq
@@ -216,12 +218,28 @@ def head_coupon():
     b = box(-12, -.2, -33, -13, H+.3, 40).cut(box(-13, -WALL, -34, -12, 0, 41)).union(box(-12, 0, -33, -13, 37, 40)).union(shelf(-1)).union(head_tails())
     return lead_in(b, 0, bottom=True).intersect(box(-20, 10, -33, -13, 0, 40))
 
+# how each part goes on the bed: axis and angle to turn it from its place in the assembly. The others print as they stand
+FLIP = ((1, 0, 0), 180)
+TURN = {'OpenATC-Modular-Top-main-body': FLIP, 'OpenATC-Head-left': FLIP, 'OpenATC-End-cap-right': FLIP, 'OpenATC-Cover-pocket': FLIP,
+        'OpenATC-Head-dovetail-test-coupon': FLIP, 'OpenATC-Button-wrench': FLIP, 'OpenATC-Body-top-cover': FLIP,
+        'OpenATC-Sensor-prop': ((0, 1, 0), -90)}
+ORIGINAL = ('OpenATC-Bottom-main-body', 'OpenATC-ER20-A-Nut-holder', 'OpenATC-Base-bottom-cover', 'OpenATC-Body-top-cover', 'OpenATC-Shock-absorber')
+
+def export_stl(n, p):
+    """turned the way it prints, centred, on z = 0"""
+    if n in TURN:
+        p = p.rotate((0, 0, 0), *TURN[n])
+    b = cq.Compound.makeCompound(p.vals()).BoundingBox(1e-3)
+    exporters.export(p.translate((-b.center.x, -b.center.y, -b.zmin)), f'{OUT}/{n}.stl', tolerance=.05, angularTolerance=.2)
+
 if __name__ == '__main__':
+    for n in ORIGINAL:
+        export_stl(n, importers.importStep(f'{SRC}/{n}.step'))
     for n, p, k in (('OpenATC-Modular-Base-holder', base(), 1), ('OpenATC-Modular-Top-main-body', top_body(), 1), ('OpenATC-Head-left', head(), 1), ('OpenATC-End-cap-right', end_cap(), 1),
                     ('OpenATC-Cover-pocket', pocket_cover(), 1), ('OpenATC-Screw-plug', plug(), 1), ('OpenATC-Sensor-prop', prop(), 1), ('OpenATC-Button-wrench', wrench(), 1),
                     ('OpenATC-Dovetail-test-coupon', coupon(), 2), ('OpenATC-Head-dovetail-test-coupon', head_coupon(), 1)):
         assert p.solids().size() == k and all(v.isValid() for v in p.vals()), (n, p.solids().size())
-        exporters.export(p, f'{OUT}/{n}.step'); exporters.export(p, f'{OUT}/{n}.stl', tolerance=.05, angularTolerance=.2)
+        exporters.export(p, f'{OUT}/{n}.step'); export_stl(n, p)
         bb = p.combine().val().BoundingBox(1e-3)
         v = sum(s.Volume() for s in p.solids().vals())/1000
         print(f'{n}: {bb.xlen:.1f} x {bb.ylen:.1f} x {bb.zlen:.1f} mm, {v:.2f} cm3, {v*1.27:.0f} g solid PETG')
