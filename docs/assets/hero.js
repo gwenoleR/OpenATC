@@ -5,7 +5,7 @@ const stage = document.getElementById('stage'), out = document.getElementById('c
 const less = document.getElementById('less'), more = document.getElementById('more'), pause = document.getElementById('pause'), caption = document.getElementById('caption');
 const PITCH = 100, MAX = 6, BEAM = 106, BEAM_Y = 13.5;
 const FR = document.documentElement.lang === 'fr';
-const MESHES = new URL('../viewer/parts.json?v=87ef5c54', document.currentScript.src);
+const MESHES = new URL('../viewer/parts.json?v=ef802952', document.currentScript.src);
 let wanted = 2;
 const label = () => {
   out.textContent = wanted + (FR ? ' poste' : ' pocket') + (wanted > 1 ? 's' : '');

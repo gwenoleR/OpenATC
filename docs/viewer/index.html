@@ -65,7 +65,7 @@ const FR=location.hash==='#fr', PARTS=[
  ['capteur','Infrared sensor and beam','#ff4d4d',0],
  ['palpeur','Tool setter: push button and its nut','#dfe6ea',0],
  ['led','Status LEDs','#ffb000',0],
- ['tpu','TPU shock absorbers','#c04bd0',22],
+ ['tpu','Shock absorbers','#c04bd0',22],
  ['corpsBas','Bottom main body','#8fa3ad',55],
  ['capotBas','Base bottom cover','#d5dbdc',90],
  ['ressorts','Springs','#e8d27a',150],
@@ -75,7 +75,7 @@ const FR=location.hash==='#fr', PARTS=[
  ['porte','Nut holder','#6fb7d6',270],
  ['capotHaut','Body top cover','#e9eded',310],
  ['ecrou','ER20 nut','#3f7fb5',360]];
-const FR_PARTS={capots:'Capots des postes (nouveau)',embase:"Embases qui s'emboîtent (nouveau)",bouts:'Tête et embout (nouveau)',capteur:'Capteur infrarouge et faisceau',palpeur:'Palpeur : bouton et son écrou',led:'Voyants',tpu:'Amortisseurs en TPU',corpsBas:'Corps bas',capotBas:'Capot bas',ressorts:'Ressorts',circlip:'Circlip',rondelle:'Rondelle',corpsHaut:'Corps haut',porte:'Porte-écrou',capotHaut:'Capot haut',ecrou:'Écrou ER20'};
+const FR_PARTS={capots:'Capots des postes (nouveau)',embase:"Embases qui s'emboîtent (nouveau)",bouts:'Tête et embout (nouveau)',capteur:'Capteur infrarouge et faisceau',palpeur:'Palpeur : bouton et son écrou',led:'Voyants',tpu:'Amortisseurs',corpsBas:'Corps bas',capotBas:'Capot bas',ressorts:'Ressorts',circlip:'Circlip',rondelle:'Rondelle',corpsHaut:'Corps haut',porte:'Porte-écrou',capotHaut:'Capot haut',ecrou:'Écrou ER20'};
 const FR_TEXT={back:'Retour à OpenATC modulaire',title:'OpenATC modulaire',sub:'Un seul bloc. Pièces nouvelles en orange, faisceau infrarouge en rouge',tn:'Postes',te:'Éclaté',cut:'Coupe',reset:'Vue de départ',top:'Dessus',front:'Face',alarm:'Simuler une alarme',info:'Chargement des pièces…',
  help:"Glisse pour tourner, molette ou pincement pour zoomer, clic droit ou deux doigts pour déplacer. Ressorts, capteur, voyants et faisceau sont simplifiés. Les vis ne sont pas dessinées. Modèle CAO, rien n'a encore été imprimé."};
 if(FR){document.documentElement.lang='fr';document.title='OpenATC modulaire 3D';$('back').href='../fr/index.html';$('lang').setAttribute('aria-label','Langue : français');$('code').textContent='FR';{const [en,fr]=document.querySelectorAll('.lang a');en.removeAttribute('aria-current');fr.setAttribute('aria-current','true')}$('c').setAttribute('aria-label','Assemblage 3D, glisse pour tourner');
@@ -134,7 +134,7 @@ const start=()=>{
  $('alarm').addEventListener('click',ev=>{const o=!blink;ev.currentTarget.setAttribute('aria-pressed',o);clearInterval(blink);blink=0;
   if(o){let k=1;amber(true);blink=setInterval(()=>{k^=1;amber(k);draw()},250)}else amber(false);draw()});
  $('reset').addEventListener('click',home);$('top').addEventListener('click',()=>look(0,-.001,1));$('front').addEventListener('click',()=>look(0,-1,0));
- fetch('parts.json?v=87ef5c54').then(x=>{if(!x.ok)throw Error(x.status);return x.json()}).then(a=>{
+ fetch('parts.json?v=ef802952').then(x=>{if(!x.ok)throw Error(x.status);return x.json()}).then(a=>{
   for(const p of a){const g=new THREE.BufferGeometry(),l=new THREE.BufferGeometry();
    g.setAttribute('position',new THREE.BufferAttribute(mm(dec(p.v,Int16Array)),3));g.setAttribute('normal',new THREE.BufferAttribute(dec(p.n,Int8Array),3,true));g.setIndex(new THREE.BufferAttribute(dec(p.f,Uint16Array),1));
    l.setAttribute('position',new THREE.BufferAttribute(mm(dec(p.l,Int16Array)),3));geo[p.id]={g,l}}
