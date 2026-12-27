@@ -2,6 +2,7 @@
 ; MIT License - sequence and default values derived from OpenATC, Copyright (c) 2025 sn3ro
 ; One file, one setting for the number of pockets. All positions are MACHINE coordinates in mm.
 ; NOT YET RUN ON A REAL MACHINE. First tests: no cutter, hand on the emergency stop.
+; FluidNC refuses any line longer than 127 characters, comment included. In messages it drops the character after a value.
 
 ; ===================== SETTINGS =====================
 #<configured> = 0          ; set to 1 once every value below is yours
@@ -14,7 +15,7 @@
 #<pn_y> = 50
 #<pitch> = 100             ; design pitch, only used to check the two points (2 mm allowed per joint)
 #<front> = 120             ; signed distance from the row to the free lane used to reach it
-#<z_safe> = -1             ; the longest cutter clears the whole block here (head and end cap 114 mm above the table)
+#<z_safe> = -1             ; the longest cutter clears the whole block here (head: 114 mm above the table)
 #<z_touch> = -60           ; spindle nose without nut just touches the top of a pocket
 #<manual_x> = 300          ; position for manual changes
 #<manual_y> = 300
@@ -26,7 +27,7 @@
 #<z_beam> = -47            ; end of the spindle nose, without nut, at the height of the beam (see the README)
 #<nut_check> = 6           ; nose this high above the beam: a nut cuts it, a bare spindle does not
 #<seat_check> = 16         ; nose this high above the beam: only a nut that is not fully screwed on still cuts it
-#<well_x> = -76.6          ; from pocket 1 to the funnel of the head, where a tool that should not be there can be lowered safely
+#<well_x> = -76.6          ; from pocket 1 to the funnel of the head, where a forgotten tool can go down safely
 #<well_y> = 24             ; (turn both with the row: these values are for a row along +X, head on the left)
 #<unload_tries> = 2
 ; Tool length, on the tool setter of the head
@@ -34,10 +35,10 @@
 #<setter_x> = 67           ; 133 mm from pocket 1 on the printed head
 #<setter_y> = 50
 #<setter_z> = -1           ; probing starts here: the longest cutter must still be above the setter
-#<setter_travel> = 23      ; the shortest cutter must reach the setter, but NOT a bare nut: a missing cutter then stops the machine
+#<setter_travel> = 23      ; the shortest cutter must reach the setter, a bare nut must NOT: this finds a missing cutter
 #<setter_tol> = 0.1       ; largest difference allowed between the two slow readings
 ; Option wired to an analog output (user_outputs analogN_pin in FluidNC). See the README before enabling it
-#<lamp> = -1               ; amber LED: number of its output, -1 = none. Steady = change in progress, blinking = stopped by this macro
+#<lamp> = -1               ; amber LED: number of its output, -1 = none. Steady = changing, blinking = stopped here
 ; Tightening: OpenATC values, to be tuned without cutter
 #<rpm_engage> = 200
 #<rpm_tighten> = 650
@@ -52,6 +53,7 @@
 #<old_metric> = #<_metric>
 #<old_absolute> = #<_absolute>
 #<old_feed> = #<_feed>
+#<old_rpm> = #<_rpm>
 #<nut> = 0
 #<try> = 0
 #<px> = 0
@@ -62,6 +64,7 @@
 #<sure> = 0
 #<at_row> = 0
 #<trigger> = 0
+#<length> = 0
 ; _oatc_done = 1 only when the last change went to its end since power-up
 o101 if [EXISTS[#<_oatc_done>] EQ 0]
 #<_oatc_done> = 0
@@ -71,6 +74,7 @@ o110 if [#<configured> NE 1]
 o900 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o900 endif
+G4 P0.1
 (print,OpenATC STOP: settings not filled in)
 o111 alarm [3]
 G4 P0.1
@@ -79,6 +83,7 @@ o120 if [[#<sensor> EQ 1] AND [[#<z_beam> + #<seat_check>] GT #<z_safe>]]
 o901 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o901 endif
+G4 P0.1
 (print,OpenATC STOP: the beam is too high for z_safe)
 o121 alarm [3]
 G4 P0.1
@@ -91,6 +96,7 @@ o123 if [[#<step2> LT [[#<pitch> - 2] * [#<pitch> - 2]]] OR [#<step2> GT [[#<pit
 o902 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o902 endif
+G4 P0.1
 (print,OpenATC STOP: first and last pocket positions do not fit the number of pockets)
 o124 alarm [3]
 G4 P0.1
@@ -102,6 +108,8 @@ o125 if [#<along_x> EQ 1]
 o125 else
 #<lane> = [#<p1_x> + #<front>]
 o125 endif
+
+; Every stop starts with G4: an alarm drops the moves that are still waiting, so let the Z reach its safe height first.
 
 ; ---------- 0. CAN THE Z ZERO BE TRUSTED? ----------
 ; A tool measured by this macro always has a length offset of about -20 mm or lower, never 0. No offset = not measured,
@@ -134,6 +142,7 @@ o130 if [#<held> LT 0]
 o904 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o904 endif
+G4 P0.1
 (print,OpenATC STOP: unknown tool in the spindle. Look at it then send M61 Qn - n is its number or 0 if empty)
 o131 alarm [3]
 G4 P0.1
@@ -144,7 +153,8 @@ o150 if [[[#<lost> EQ 1] AND [#<doubt> EQ 1]] AND [[#<target> GT 0] AND [#<targe
 o903 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o903 endif
-(print,OpenATC STOP: tool #<held> was not measured so the Z zero is not safe. Send M61 Q#<held> then run this macro to measure it and set the Z zero again)
+G4 P0.1
+(print,OpenATC STOP: tool %d#<held>: not measured, Z zero not safe. Send M61 Q%d#<held>, run this macro and set Z zero again)
 o151 alarm [3]
 G4 P0.1
 o150 endif
@@ -162,7 +172,7 @@ o205 endif
 G4 P#<spindle_stop>
 ; First change since power-up, or last change interrupted: a wrong tool number would cause a crash
 o210 if [#<_oatc_done> NE 1]
-(print,OpenATC: check that the spindle holds tool #<held> - 0 means no nut. Resume if true or else stop and send M61 Qn)
+(print,OpenATC: check that the spindle holds tool %d#<held>. Resume if true or else stop and send M61 Qn. 0 means no nut)
 M0
 o210 endif
 #<_oatc_done> = 0
@@ -193,6 +203,7 @@ o223 if [#<nut> EQ 1]
 o906 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o906 endif
+G4 P0.1
 (print,OpenATC STOP: beam blocked or sensor off)
 o224 alarm [3]
 G4 P0.1
@@ -206,7 +217,8 @@ o225 if [#<nut> NE [#<held> GT 0]]
 o907 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o907 endif
-(print,OpenATC STOP: spindle and tool number #<held> do not match. Send M61 Qn)
+G4 P0.1
+(print,OpenATC STOP: tool number and spindle do not match: tool %d#<held>? Send M61 Qn)
 o226 alarm [3]
 G4 P0.1
 o225 endif
@@ -230,7 +242,7 @@ G53 G0 Y#<manual_y>
 o311 endif
 G53 G0 X#<manual_x> Y#<manual_y>
 #<at_row> = 0
-(print,OpenATC: remove tool #<held> by hand then resume)
+(print,OpenATC by hand: remove tool %d#<held>, then resume)
 M0
 #<nut> = 0
 #<over> = 0
@@ -274,7 +286,7 @@ G53 G0 Z#<z_safe>
 o340 else
 G53 G0 Z#<z_safe>
 G4 P0.5
-(print,OpenATC: check that tool #<held> is in its pocket then resume)
+(print,OpenATC tool %d#<held>: check that it is in its pocket then resume)
 M0
 #<nut> = 0
 o340 endif
@@ -284,7 +296,8 @@ o350 if [#<nut> EQ 1]
 o908 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o908 endif
-(print,OpenATC STOP: tool #<held> was not released)
+G4 P0.1
+(print,OpenATC STOP: tool %d#<held>: not released)
 o351 alarm [3]
 G4 P0.1
 o350 endif
@@ -303,7 +316,7 @@ G53 G0 Y#<manual_y>
 o411 endif
 G53 G0 X#<manual_x> Y#<manual_y>
 #<at_row> = 0
-(print,OpenATC: mount tool #<target> by hand then resume)
+(print,OpenATC by hand: mount tool %d#<target>, then resume)
 M0
 o410 else
 ; Never go down on a pocket without knowing that the spindle is empty
@@ -326,6 +339,7 @@ o416 if [#<nut> EQ 1]
 o909 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o909 endif
+G4 P0.1
 (print,OpenATC STOP: beam blocked or sensor off)
 o417 alarm [3]
 G4 P0.1
@@ -339,6 +353,7 @@ o418 if [#<nut> EQ 1]
 o910 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o910 endif
+G4 P0.1
 (print,OpenATC STOP: there is still a tool in the spindle)
 o419 alarm [3]
 G4 P0.1
@@ -377,10 +392,12 @@ G4 P0.5
 M66 P#<sensor_input> L0
 #<nut> = [#5399 EQ #<beam_cut>]
 o452 if [#<nut> EQ 0]
+G53 G0 Z#<z_safe>
 o911 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o911 endif
-(print,OpenATC STOP: tool #<target> was not picked up)
+G4 P0.1
+(print,OpenATC STOP: tool %d#<target>: not picked up)
 o453 alarm [3]
 G4 P0.1
 o452 endif
@@ -389,17 +406,19 @@ G4 P0.2
 M66 P#<sensor_input> L0
 #<nut> = [#5399 EQ #<beam_cut>]
 o454 if [#<nut> EQ 1]
+G53 G0 Z#<z_safe>
 o912 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o912 endif
-(print,OpenATC STOP: nut #<target> is not fully screwed on or the beam is blocked)
+G4 P0.1
+(print,OpenATC STOP: nut %d#<target>: not fully screwed on or the beam is blocked)
 o455 alarm [3]
 G4 P0.1
 o454 endif
 G53 G0 Z#<z_safe>
 o450 else
 G53 G0 Z#<z_safe>
-(print,OpenATC: check that tool #<target> is held then resume)
+(print,OpenATC tool %d#<target>: check that it is held then resume)
 M0
 o450 endif
 o410 endif
@@ -419,9 +438,7 @@ o460 endif
 ; ---------- 4. TOOL LENGTH ----------
 ; The offset is counted from a fixed height, not from the first tool: the Z zero stays right after a reset or a power-up,
 ; once the machine is homed. If you change z_safe or move the tool setter, set the Z zero again.
-o500 if [#<target> EQ 0]
-G49
-o500 elseif [#<measure> EQ 1]
+o500 if [[#<target> GT 0] AND [#<measure> EQ 1]]
 o501 if [#<along_x> EQ 1]
 G53 G0 Y#<lane>
 G53 G0 X#<setter_x>
@@ -438,6 +455,7 @@ o502 if [#5070 EQ 1]
 o913 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o913 endif
+G4 P0.1
 (print,OpenATC STOP: tool setter open - check its cable and that the button moves freely)
 o503 alarm [3]
 G4 P0.1
@@ -451,6 +469,7 @@ G53 G0 Z#<z_safe>
 o914 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o914 endif
+G4 P0.1
 (print,OpenATC STOP: no contact on the tool setter - is there a cutter in the nut?)
 o507 alarm [3]
 G4 P0.1
@@ -468,11 +487,12 @@ o504 if [[[#<first> - #<second>] GT #<setter_tol>] OR [[#<second> - #<first>] GT
 o915 if [#<lamp> GE 0]
 M68 E#<lamp> Q50
 o915 endif
+G4 P0.1
 (print,OpenATC STOP: the two length readings differ - clean the button or replace it)
 o505 alarm [3]
 G4 P0.1
 o504 endif
-G43.1 Z[#<trigger> - #<z_safe> - 20]
+#<length> = [#<trigger> - #<z_safe> - 20]
 o511 if [#<along_x> EQ 1]
 G53 G0 Y#<lane>
 o511 else
@@ -490,17 +510,26 @@ o610 endif
 o600 if [#<old_feed> GT 0]
 F#<old_feed>
 o600 endif
+; The spindle is stopped: this only puts the programmed speed back for the next M3
+S#<old_rpm>
 o620 if [#<old_absolute> EQ 0]
 G91
 o620 endif
+; The new length counts from here
+o650 if [#<target> EQ 0]
+G49
+o650 elseif [#<measure> EQ 1]
+G43.1 Z[#<length> / #<unit>]
+o650 endif
 ; Last chance before cutting
 o640 if [[#<doubt> EQ 1] AND [#<target> GT 0]]
-(print,OpenATC: tool #<target> is measured. Was the Z zero set with a measured tool? If not then stop the program and set it again. Resume if it was or if no program is running)
+(print,OpenATC tool %d#<target>: measured. Was the Z zero set with a measured tool?)
+(print,OpenATC: if not then stop the program and set it again. Resume if it was or if no program is running)
 M0
 o640 endif
 o641 if [[#<doubt> EQ 0] OR [#<target> GT 0]]
 #<_oatc_zero> = #<zero>
 o641 endif
 #<_oatc_done> = 1
-(print,OpenATC: tool #<target> ready)
+(print,OpenATC tool %d#<target>: ready)
 o200 endif

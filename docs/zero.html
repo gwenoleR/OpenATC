@@ -47,7 +47,7 @@
 
 <section class="band doc" id="stops"><h2>If the macro stops</h2>
 <dl class="defs">
-<dt><code>tool #1 was not measured so the Z zero is not safe</code></dt><dd>You asked for another tool while the one in the spindle was not measured. Nothing has moved. Clear the alarm, send <code>M61 Q1</code>, have the tool measured as above, then set your Z again.</dd>
+<dt><code>tool 1 not measured, Z zero not safe</code></dt><dd>You asked for another tool while the one in the spindle was not measured. Nothing has moved. Clear the alarm, send <code>M61 Q1</code>, have the tool measured as above, then set your Z again.</dd>
 <dt><code>Was the Z zero set with a measured tool?</code></dt><dd>The tool is measured, but your Z may be older. Resume if you had set it with a measured tool, or if no program is running. If not, stop the program and set your Z again. It asks once after each power-up.</dd>
 </dl>
 </section>
@@ -55,7 +55,8 @@
 <section class="band doc" id="check"><h2>Check before you cut</h2>
 <p>The first time, try it by hand. Set your Z with T1, take T2, then send <code>G90 G0 Z20</code>. Measure with a ruler: the tip must be 20 mm above the board. Do it with each tool.</p>
 <p>Beware of probing macros that write the zero in machine coordinates, with <code>G10 L2</code>: they ignore the tool length. Use <code>G10 L20</code>.</p>
-<p>This was checked on our own simulator and in the FluidNC source code, not yet on a machine. <a href="setup.html">Back to the settings</a>.</p>
+<p>Turn off the tool length offset, <code>G43 H</code>, in your CAM post-processor. LinuxCNC would use the length of its tool table instead of the measured one, and FluidNC stops the program.</p>
+<p>This was checked with the real code of FluidNC and LinuxCNC running on a computer, not yet on a machine. <a href="setup.html">Back to the settings</a>.</p>
 </section>
 
 </main>

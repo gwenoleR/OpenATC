@@ -53,7 +53,8 @@ The mechanism inside each pocket is the original one, unchanged.
 ### What has been checked
 
 - **In CAD:** the parts fit together without collision, with 1, 2 and 4 pockets.
-- **In simulation:** about 7,000 tool changes, faults included, on a [simulator written for this project](cnc-config/tests/simulate.py), not on the real firmwares.
+- **In simulation:** about 7,000 tool changes, faults included, on a [simulator written for this project](cnc-config/tests/simulate.py).
+- **On the real firmware code, without a machine:** FluidNC 4.1.1 and LinuxCNC 2.9.10 ran the macros on a computer, with a virtual spindle, beam and button: about 20 cases on each, most of them faults or refusals.
 - **Not yet:** the fit of the printed dovetails, strength, tightening torque, sensor range, and repeatability of the tool setter.
 
 ## Build it

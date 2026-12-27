@@ -22,7 +22,7 @@ class Sim:
             txt, n = re.subn(rf'(?m)^#<{k}> = [^ \n]+', f'#<{k}> = {v}', txt); assert n == 1, k
         s.lines = txt.split('\n'); s.L = {}; s.G = g if g is not None else {}
         s.c = dict(sets); s.pos = [*start, -5.0]; s.sp = (0, 0); s.metric, s.abs = metric, absolute
-        s.cur, s.sel, s.feed, s.n5399, s.n5063, s.n5070 = held, target, 500, 0, 0, 0
+        s.speed = 18000; s.cur, s.sel, s.feed, s.n5399, s.n5063, s.n5070 = held, target, 500, 0, 0, 0
         s.nut = (held if actual is None else actual)      # tool really on the spindle, 0 = none
         s.beams = 0; s.log = []; s.wcs, s.g92 = wcs, g92; s.tlo = (OFFSET if held > 0 else 0) if tlo is None else tlo; s.moves = []; s.unl = 0; s.torque = 0; s.stopped = None; s.pauses = 0
         s.cfg = {}; s.rpm = coast      # rpm = real speed, it ramps at RAMP; moves are taken as instant
@@ -33,7 +33,7 @@ class Sim:
     # ---- expressions
     def get(s, k):
         k = k.lower(); u = 1 if s.metric else 1/25.4
-        sysv = dict(_selected_tool=s.sel, _current_tool=s.cur, _metric=s.metric, _absolute=s.abs, _feed=s.feed*u,
+        sysv = dict(_selected_tool=s.sel, _current_tool=s.cur, _metric=s.metric, _absolute=s.abs, _metric_machine=1, _feed=s.feed*u, _rpm=s.speed,
                     _task=1, _abs_z=s.pos[2]*u, _z=(s.pos[2]-s.tlo-s.wcs-s.g92)*u)
         if k in sysv: return sysv[k]
         d = s.G if k[0] == '_' else s.L
@@ -47,8 +47,8 @@ class Sim:
             if t[i+1] == '[': n, e = s.expr(t, i+1); n = int(n)
             else: m = re.match(r'\d+', t[i+1:]); n, e = int(m[0]), i+1+len(m[0])
             if n == 5210 and not s.lnc: raise Bad('no #5210 in FluidNC')
-            u = 1 if s.metric else 1/25.4
-            return {5399: s.n5399, 5063: s.n5063, 5070: s.n5070, 5220: 1, 5223: s.wcs*u, 5210: float(s.g92 != 0), 5213: s.g92*u}[n], e
+            u = 1 if s.metric else 1/25.4; v = 1 if s.lnc else u      # LinuxCNC keeps the zeros in machine units
+            return {5399: s.n5399, 5063: s.n5063, 5070: s.n5070, 5220: 1, 5223: s.wcs*v, 5210: float(s.g92 != 0), 5213: s.g92*v}[n], e
         if t[i] == '[': return s.expr(t, i)
         if t.startswith('EXISTS[#<', i):
             j = t.index('>]', i); return float(t[i+9:j].lower() in s.G), j+2
@@ -156,7 +156,7 @@ class Sim:
             skip = bool(st) and st[-1]['skip']
             for c in re.findall(r'\(([^)]*)\)', raw):
                 if not skip:
-                    msg = re.sub(r'#<(\w+)>', lambda m: f"{s.get(m[1]):g}", c.split(',', 1)[1]); s.log.append(('msg', msg))
+                    msg = re.sub(r'#<(\w+)>', lambda m: f"{s.get(m[1]):g}", c.split(',', 1)[1].replace('%d', '')); s.log.append(('msg', msg))
                     if c.upper().startswith('ABORT'): s.stopped = msg; return s
             t = re.sub(r'\s', '', re.sub(r'\([^)]*\)', '', raw).split(';')[0]).upper()
             if not t: continue
@@ -217,8 +217,9 @@ class Sim:
         if 90 in g: s.abs = 1
         if 91 in g: s.abs = 0
         if 'F' in d: s.feed = d['F']*(1 if s.metric else 25.4)
+        if 'S' in d: s.speed = d['S']
         if 49 in g: s.tlo = 0
-        if 43.1 in g: s.tlo = d['Z']; return
+        if 43.1 in g: s.tlo = d['Z']*(1 if s.metric else 25.4); return
         if 4 in g: s.wait(d['P']); return
         for c in m:
             if c == 3: s.sp = (1, d['S'])
@@ -227,7 +228,7 @@ class Sim:
             elif c == 61:
                 s.cur = int(d['Q'])
                 if not s.lnc: s.sel = s.cur
-            elif c == 66: s.n5399 = s.beam()
+            elif c == 66: s.n5399 = 0 if 'E' in d else s.beam()       # M66 E only waits for the end of the moves
             elif c == 68: s.output(int(d['E']), d['Q'])
             elif c == 0:
                 s.pauses += 1; cc = s.cfg
@@ -239,7 +240,7 @@ class Sim:
                         if s.nut: raise Bad('mount on a busy spindle')
                         s.nut = s.L['target']
                         s.nut = int(s.nut)
-            elif c == 9: pass
+            elif c in (9, 70, 72): pass
             elif c == 2: pass
             else: raise Bad(f'M{c}')
         if any(k in d for k in 'XYZ'):
@@ -278,7 +279,7 @@ def case(name, expect, **k):
             if expect[0] == 'ok':
                 assert s.stopped is None, s.stopped
                 assert s.nut == expect[1] == s.cur, (s.nut, s.cur)
-                assert s.sp == (0, 0) and abs(s.feed-500) < 1e-6, 'state'
+                assert s.sp == (0, 0) and abs(s.feed-500) < 1e-6 and s.speed == 18000, 'state'
                 assert (s.metric, s.abs) == (k.get('metric', 1), k.get('absolute', 1)), 'modes'
                 assert s.pos[2] == s.cfg['z_safe'] or k.get('held') == expect[1]
                 assert s.duty.get(int(s.cfg['lamp']), 0) == 0, 'lamp left on'
@@ -338,6 +339,8 @@ def z_cases():
             s = first().change(0).change(2, metric=0); check('inches, after T0', s.error() == 0 and not s.asked and not s.stop, s)
             s = first().change(0); s.wcs -= 3; s.change(2, g92=3); check('G92', not s.stop and not s.asked, s)
 if __name__ == '__main__':
+    for i, l in enumerate(FILES[0][0].read_text().split('\n'), 1):      # char line[128] in GCode.cpp
+        if len(l.encode()) > 127: errors.append((f'line {i} too long for FluidNC', len(l)))
     def row(N, ax, d, skew=0, step=100):
         dx, dy = (d*step*(N-1), skew) if ax == 0 else (skew, d*step*(N-1))
         a, b = -76.6*d, 24; g = 600-133*d           # head at the start of the row, beam on the + side
