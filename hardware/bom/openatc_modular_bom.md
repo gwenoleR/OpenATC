@@ -19,12 +19,14 @@ and the 7 self-tapping screws are **not** needed. Plus:
 
 - 1 x OpenATC-Head-left
 - 1 x OpenATC-End-cap-right
-- 1 x OpenATC-Cover-head
-- 1 x OpenATC-Cover-end-cap
+- 2 x OpenATC-Sensor-prop
+- 5 x OpenATC-Screw-plug
+- 1 x OpenATC-Button-wrench, a tool for the nut of the button. Drawn for a nut 19 mm across flats: measure yours first
+- 1 x OpenATC-Dovetail-test-coupon and 1 x OpenATC-Head-dovetail-test-coupon, to print first
 
 ## Once per row, bought
 
-- 6 x M6 socket head screws to the table (4 for the head, 2 for the end cap)
+- 5 x M6 socket head screws to the table (3 for the head, 2 for the end cap). Their heads sit at the bottom of a deep way: 5 mm hex key, at least 12 cm long
 - 1 x 5 mm infrared break-beam pair in 20 x 10 x 8 mm housings, 3.3 V open-collector receiver, for example Adafruit 2168
 - 1 x 16 mm stainless push button, M16 x 1, flat head, momentary, NO and NC snap contacts, with its nut
 - 3 x 5 mm LED: green, amber, blue

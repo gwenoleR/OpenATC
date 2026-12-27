@@ -18,10 +18,11 @@ P("cap_l", "36 mm"); P("head_l", "110 mm"); P("setter_off", "83 mm");
 P("end_top", "114 mm"); P("pocket_top", "90 mm");   // head and end cap at one height, pockets lower
 P("edge", "4 mm"); P("edge_in", "2.5 mm");           // 45 degree chamfer of the top edges, outside and inside
 P("cable", "3.3 mm"); P("print_skin", "0.3 mm");
+P("wall", "2.4 mm");                                 // walls and top of the head and of the end cap
 const K = "((tail_tip-tail_root)/(2*tail_l))";
 
 // two dovetails drawn from the contact plane x0; dir = +1/-1 is the side they point to
-function tails(name: string, x0: string, dir: 1 | -1, socket: boolean, body: string) {
+function tails(name: string, x0: string, dir: 1 | -1, socket: boolean, body: string, h = "base_h") {
   const s = dir > 0 ? "+" : "-", b = dir > 0 ? "-" : "+";
   const g = socket ? `clearance*sqrt(1+${K}^2)` : "0 mm";
   const L = socket ? "(tail_l+clearance)" : "tail_l";
@@ -34,7 +35,7 @@ function tails(name: string, x0: string, dir: 1 | -1, socket: boolean, body: str
       [`${x0} ${s} ${L}`, `${y} + ${far}`], [`${x0} ${b} 1 mm`, `${y} + ${near}`]] });
   }
   sketch.finish({});
-  solid.extrude({ distance: "base_h", operation: socket ? "cut" : "join", targets: [body], name });
+  solid.extrude({ distance: h, operation: socket ? "cut" : "join", targets: [body], name });
 }
 
 // ---- base ----
@@ -80,7 +81,6 @@ const cut = (n: string, T: string[], corner: any[], l: any, w: any, h: any) => s
 const join = (n: string, T: string[], corner: any[], l: any, w: any, h: any) => solid.box({ length: l, width: w, height: h, corner, name: n, operation: "join", targets: T } as any);
 const make = (n: string, body: string, corner: any[], l: any, w: any, h: any) => solid.box({ length: l, width: w, height: h, corner, name: n, operation: "new", body_name: body } as any);
 const hole = (n: string, T: string[], d: any, base: any[], h: any) => solid.cylinder({ diameter: d, height: h, base, operation: "cut", targets: T, name: n } as any);
-function screw(n: string, x: string, y: string, T: string[]) { hole(n, T, 6.6, [x, y, -1], 12); hole(n + " head", T, 11, [x, y, 4], 12); }
 cut("Cable step", T, ["-pitch/2 - 1 mm", "depth/2 - cable", -1], "pitch + 2 mm", "cable + 1 mm", 5);
 // mouths of the 4 cover screws widened for M3 x 5.7 mm heat-set inserts, and a rib between the back one and the cable
 solid.box({ length: "8 mm", width: "1.2 mm", height: "4 mm", corner: ["-4 mm", "depth/2 - cable", 0], operation: "join", targets: T, name: "Cable step rib" } as any);
@@ -93,58 +93,106 @@ const bar = (n: string, T: string[], operation: string, d: number, x: string, l:
 };
 bar("Clip groove", T, "cut", 3.6, "-21 mm", 42);
 
-// ---- hollow sensor post. A = its inner face, s = direction of its outer face ----
+// ---- head and end cap: one piece each, a box open below. Everything goes in from below, before it is screwed to the table ----
+type At = [number, number, number];
+// 45 degree chamfer of the four top edges of a box: at = its left, right and top with the default parameters (used to pick the edges)
+const soften = (B: string, n: string, [a, b, z]: At, y: number, d: string) =>
+  solid.chamfer({ body: B, edges: [[(a + b)/2, -y, z], [(a + b)/2, y, z], [a, 0, z], [b, 0, z]], distance: d, name: `${B} ${n}` });
+const HD = "Head (sensor + tool setter)", HT = [HD], J = "(-pitch/2)", X = "(-pitch/2 - setter_off)";
+const CP = "End cap", CT = [CP], E = "((pockets - 0.5)*pitch)";
+const tube = (n: string, T: string[], operation: string, d: any, base: any[], h: any) => solid.cylinder({ diameter: d, height: h, base, operation, targets: T, name: n } as any);
+const upright = (y: number) => ({ origin: [0, y, 0], x_dir: [1, 0, 0], y_dir: [0, 0, 1] });
+const prism = (n: string, T: string[], operation: string, y: number, l: number, points: any[]) => {
+  sketch.create({ plane: upright(y), name: n + " sketch" } as any); sketch.line({ closed: true, points }); sketch.finish({});
+  solid.extrude({ distance: l, operation, targets: T, name: n } as any);
+};
+// five walls, open on the joint below the top of the bases, and the foot of the joint, sloped at 45 degrees above: printed upside down, it grows out of the wall
+function shell(p: string, B: string, x0: string, l: string, j: string, s: 1 | -1, at: At) {
+  const T = [B], q = s > 0 ? "+" : "-";
+  make(p + " box", B, [x0, "-depth/2 - wall", 0], l, "depth + 2*wall", "end_top");
+  cut(p + " inside", T, [`${x0} + wall`, "-depth/2", -1], `${l} - 2*wall`, "depth", "end_top - wall + 1 mm");
+  soften(B, "inner edges", [at[0] + 2.4, at[1] - 2.4, at[2] - 2.4], 47.5, "edge_in");
+  cut(p + " joint opening", T, [s > 0 ? `${j} - 1 mm` : `${j} - 4 mm`, "-depth/2", -1], s > 0 ? 4 : 5, "depth", "base_h + 1.3 mm");
+  prism(p + " foot", T, "join", 35, 70, ([["0 mm", "0 mm"], ["12 mm", "0 mm"], ["12 mm", "base_h"], ["wall", "base_h + 12 mm - wall"], ["0.2 mm", "base_h + 12 mm - wall"], ["0.2 mm", "base_h + 0.3 mm"], ["0 mm", "base_h + 0.3 mm"]] as any[])
+    .map(([x, z]) => [`${j} ${q} (${x})`, z]));
+}
+// hollow sensor post. A = its inner face, s = direction of its outer face
 function post(p: string, B: string, A: string, s: 1 | -1) {
   const put = (f: any, n: string, from: string, len: string, y: any, w: any, z: any, h: any) =>
     f(`${p} ${n}`, [B], [s > 0 ? `${A} + ${from}` : `${A} - (${from}) - (${len})`, y, z], len, w, h);
-  put(join, "post", "0 mm", "post_arm", "beam_y - 10 mm", 20, 0, "beam_z + 6 mm");
-  put(cut, "sensor housing", "3 mm", "8.6 mm", "beam_y - 5.3 mm", 10.6, "beam_z - 15 mm", 22);
+  put(join, "post", "0 mm", "post_arm", "beam_y - 8 mm", 16, 0, "end_top - 1 mm");
+  put(cut, "sensor housing", "3 mm", "8.6 mm", "beam_y - 5.3 mm", 10.6, -1, "end_top - wall + 1 mm");
   put(cut, "beam window", "-1 mm", "5 mm", "beam_y - slit/2", "slit", "beam_z - 10 mm", 14);
-  put(cut, "cable duct", "7.6 mm", "4 mm", "beam_y - 2.5 mm", 5, -1, "beam_z - 13 mm");
-  put(cut, "cable channel", "7.6 mm", "4 mm", "beam_y - 2.5 mm", "depth/2 + 3 mm - beam_y", -1, 5);
+  put(cut, "sensor cable", "3 mm", "8.6 mm", "beam_y", "depth/2 - beam_y", -1, 9);
 }
-// ---- head: left post and tool setter ----
-const HD = "Head (sensor + tool setter)", HT = [HD], X = "(-pitch/2 - setter_off)";
-make("Head foot", HD, ["-pitch/2 - head_l", "-depth/2", 0], "head_l", "depth", "base_h");
-cut("Head cable step", HT, ["-pitch/2 - head_l - 1 mm", "depth/2 - cable", -1], "head_l + 2 mm", "cable + 1 mm", 5);
-for (const [i, x, y] of [[1, "-pitch/2 - 10 mm", 37.5], [2, "-pitch/2 - 10 mm", -37.5], [3, "-pitch/2 - head_l + 10 mm", 37.5], [4, "-pitch/2 - head_l + 10 mm", -37.5]] as any[])
-  screw(`Head screw ${i}`, x, y, HT);
-bar("Head clip groove", HT, "cut", 3.6, "-pitch/2 - (head_l + 2 mm)/2 - 21 mm", 42);
-post("Head", HD, "-post_l", -1);
-join("Setter turret", HT, [`${X} - 15 mm`, -15, 0], 30, 30, "end_top - 2 mm");
-cut("Turret inside", HT, [`${X} - 16 mm`, -11.5, "base_h"], 27.5, 23, "end_top - 7 mm - base_h");
-hole("Button hole", HT, 16.2, [X, 0, "end_top - 7 mm + print_skin"], 6);          // the skin makes the roof printable: cut it out
-// holder of three 5 mm status LEDs, grown out of the turret at 45 degrees
-join("LED holder", HT, [`${X} - 15 mm`, -25.5, "end_top - 26.5 mm"], 30, 10.5, 24.5);
-solid.chamfer({ body: HD, edges: [[-133, -25.5, 87.5]], distance: 10, name: "LED holder slope" });
-const leds = (n: string, T: string[], d: number, z: string, h: any) => { for (const [i, o] of [[1, "- 10 mm"], [2, ""], [3, "+ 10 mm"]]) hole(`${n} ${i}`, T, d, [`${X} ${o}`, -20.5, z], h); };
-leds("LED body", HT, 6.1, "end_top - 7.4 mm", 10); leds("LED legs", HT, 4, "end_top - 32 mm", 25);
-hole("Button wires", HT, 6, [X, 0, -1], 12);
-cut("Button cable channel", HT, [`${X} - 2 mm`, -3, -1], 4, 51, 5);
-tails("Head dovetails", "(-pitch/2)", 1, false, HD);
-const lead = (body: string, x: number, socket: boolean) => {
-  const e: number[][] = [];
-  for (const z of [0, 10]) for (const c of [-23, 23])
-    socket ? e.push([x + 7.7, c, z], [x + 3.85, c + 5.994, z], [x + 3.85, c - 5.994, z]) : e.push([x + 7.5, c, z], [x + 3.75, c + 5.75, z], [x + 3.75, c - 5.75, z]);
-  solid.chamfer({ body, edges: e, distance: "lead_in", name: body + " lead-in" });
+// ways of the M6 table screws and of their key, from the top. A 0.3 mm skin over each hole makes it printable: cut it out
+type Way = [string, 1 | -1];
+const bosses = (p: string, T: string[], ways: Way[]) => ways.forEach(([x, s], i) => {
+  tube(`${p} screw way ${i + 1}`, T, "join", 15.1, [x, 37.5*s, 0], "end_top - 1 mm");
+  join(`${p} screw way ${i + 1} web`, T, [`${x} - 1.2 mm`, s > 0 ? "37.5 mm" : "-depth/2 - 1 mm", 8], 2.4, "depth/2 - 36.5 mm", "end_top - 9 mm");
+});
+const bores = (p: string, T: string[], ways: Way[]) => ways.forEach(([x, s], i) => {
+  hole(`${p} screw ${i + 1}`, T, 6.6, [x, 37.5*s, -1], "7 mm - print_skin");
+  hole(`${p} screw ${i + 1} head`, T, 11.5, [x, 37.5*s, 6], "end_top");
+  hole(`${p} screw ${i + 1} plug seat`, T, 13.6, [x, 37.5*s, "end_top - 1.2 mm"], 3);
+});
+const duct = (p: string, T: string[], x: string, l: string) => join(p + " beam duct", T, [x, "beam_y - 5 mm", "beam_z - 10 mm"], l, 10, "end_top - beam_z + 9 mm");
+const slot = (p: string, T: string[], x: string, l: string) => cut(p + " beam slot", T, [x, "beam_y - 1.5 mm", "beam_z - 6 mm"], l, 3, 9.5);
+
+// head: tool setter, status LEDs, funnel, left sensor post
+const AH: At = [-162, -50.2, 114], HW: Way[] = [[`${J} - 100 mm`, -1], [`${J} - 10 mm`, -1], [`${J} - 60 mm`, 1]];
+shell("Head", HD, `${J} - head_l - 2 mm`, "(head_l + 1.8 mm)", J, -1, AH);
+join("Button plate", HT, [`${X} - 13 mm`, -16, "end_top - 5 mm"], 26, 32, 4);
+join("LED plate", HT, [`${X} - 15 mm`, -26, "end_top - 9 mm"], 30, 11, 8);
+join("Push wall front", HT, [`${J} - head_l - 1 mm`, -16.6, 0], "head_l - post_arm - post_l + pitch/2 + 2 mm", 1.6, "end_top - 1 mm");   // the push on the button goes down to the table
+join("Push wall back", HT, [`${J} - head_l - 1 mm`, 15, 0], "head_l - post_arm - post_l + pitch/2 + 2 mm", "wall", "end_top - 1 mm");
+// funnel: room for a nut down to the beam, then for a cutter
+const funnel = (n: string, operation: string, t: number, z0: number, z1: string) => {
+  const o = { operation, targets: HT }, W = `(${J} - 26.6 mm)`;
+  solid.cylinder({ ...o, diameter: 23 + 2*t, height: 88.5 - z0, base: [W, 24, z0], name: n + " tube" } as any);
+  solid.cone({ ...o, diameter: 23 + 2*t, top_diameter: 42 + 2*t, height: 9.5, base: [W, 24, 88.5], name: n + " cone" } as any);
+  solid.cylinder({ ...o, diameter: 42 + 2*t, height: `${z1} - 98 mm`, base: [W, 24, 98], name: n + " mouth" } as any);
 };
+duct("Head", HT, "-post_l - 1 mm", "post_l - pitch/2");
+funnel("Funnel", "join", 1.6, 0, "end_top");
+post("Head", HD, "-post_l", -1); bosses("Head", HT, HW); soften(HD, "edges", AH, 49.9, "edge");
+bores("Head", HT, HW); funnel("Funnel inside", "cut", 0, -1, "(end_top + 1 mm)"); slot("Head", HT, "-post_l - 1 mm", "post_l - pitch/2 + 2 mm");
+hole("Button hole", HT, 16.2, [X, 0, "end_top - 9 mm"], 10); hole("Button rim", HT, 18.8, [X, 0, "end_top - 2 mm"], 3);
+const leds = (n: string, T: string[], d: number, z: string, h: any) => { for (const [i, o] of [[1, "- 10 mm"], [2, ""], [3, "+ 10 mm"]]) hole(`${n} ${i}`, T, d, [`${X} ${o}`, -20.5, z], h); };
+leds("LED dome", HT, 5.2, "end_top - 10 mm", 11); leds("LED flange", HT, 6.1, "end_top - 10 mm", 3.6);
+cut("Wires front", HT, [`${J} - head_l + 2 mm`, -18, -1], "head_l - post_arm - post_l + pitch/2 - 4 mm", 4, 9);
+cut("Wires back", HT, [`${J} - head_l + 2 mm`, 14, -1], "head_l - post_arm - post_l + pitch/2 - 4 mm", 4, 9);
+cut("Head cable step", HT, [`${J} - 70 mm`, "depth/2 - cable", -1], 20, "cable", 5);   // cable of the emitter, behind the back screw
+cut("Cable exit", HT, [`${J} - head_l - 5 mm`, 34, -1], 6, "depth/2 - 34 mm", "base_h + 9 mm");
+tails("Head dovetails", J, 1, false, HD);
+prism("Head dovetails slope", HT, "cut", 60, 120, [[`${J}`, "base_h"], [`${J} + tail_l + 1 mm`, "base_h - tail_l - 1 mm"], [`${J} + tail_l + 1 mm`, "base_h + 0.2 mm"], [`${J}`, "base_h + 0.2 mm"]]);   // grows at 45 degrees when printed upside down
+const lead = (body: string, x: number, socket: boolean) => solid.chamfer({ body, distance: "lead_in", name: body + " lead-in", edges: [-23, 23].flatMap(c => socket
+  ? [[x + 7.7, c, 0], [x + 3.85, c + 5.994, 0], [x + 3.85, c - 5.994, 0]] : [[x + 7.5, c, 0], [x + 3.75, c + 5.75, 0], [x + 3.75, c - 5.75, 0]]) });
 lead(HD, -50, false);
 
-// ---- end cap: right post, follows the number of pockets ----
-const CP = "End cap", CT = [CP], E = "((pockets - 0.5)*pitch)";
-make("Cap foot", CP, [E, "-depth/2", 0], "cap_l", "depth", "base_h");
-cut("Cap cable step", CT, [`${E} - 1 mm`, "depth/2 - cable", -1], "cap_l + 2 mm", "cable + 1 mm", 5);
-screw("Cap screw 1", `${E} + 28 mm`, "-37.5 mm", CT); screw("Cap screw 2", `${E} + 28 mm`, "37.5 mm", CT);
-bar("Cap clip groove", CT, "cut", 3.6, `${E} + (cap_l + 2 mm)/2 - 9 mm`, 18);
-post("Cap", CP, "(pockets - 1)*pitch + post_r", 1);
-tails("Cap sockets", E, 1, true, CP);
+// end cap: right sensor post, follows the number of pockets
+const AC: At = [150.2, 188, 114], CW: Way[] = [[`${E} + 28 mm`, -1], [`${E} + 28 mm`, 1]];
+shell("Cap", CP, `${E} + 0.2 mm`, "(cap_l + 1.8 mm)", E, 1, AC);
+duct("Cap", CT, `${E} + 1 mm`, "post_r - pitch/2");
+post("Cap", CP, `${E} + post_r - pitch/2`, 1); bosses("Cap", CT, CW); soften(CP, "edges", AC, 49.9, "edge");
+bores("Cap", CT, CW); slot("Cap", CT, `${E} - 1 mm`, "post_r - pitch/2 + 2 mm");
+tails("Cap sockets", E, 1, true, CP, "base_h + 0.3 mm");
 lead(CP, 150, true);
 
-// ---- covers ----
-// 45 degree chamfer of the four top edges of a box: at = its left, right and top with the default parameters (used to pick the edges)
-type At = [number, number, number];
-const soften = (B: string, n: string, [a, b, z]: At, y: number, d: string) =>
-  solid.chamfer({ body: B, edges: [[(a + b)/2, -y, z], [(a + b)/2, y, z], [a, 0, z], [b, 0, z]], distance: d, name: `${B} ${n}` });
+// small printed parts: a prop keeps each sensor up, a plug closes each screw way
+const props: string[] = [], plugs: string[] = [];
+for (const [n, x, g] of [["left", "-post_l - 11.4 mm", "-post_l - 11.5 mm"], ["right", `${E} + post_r - pitch/2 + 3.2 mm`, `${E} + post_r - pitch/2 + 6.6 mm`]]) {
+  const B = "Sensor prop " + n; props.push(B);
+  make(B, B, [x, "beam_y - 5.1 mm", 0], 8.2, 10.2, "beam_z - 14.8 mm");
+  cut(B + " groove", [B], [g, "beam_y - 2.4 mm", -1], 4.9, 4.8, "beam_z"); cut(B + " cable", [B], [g, "beam_y - 6 mm", -1], 4.9, 12, 10);
+}
+for (const [p, ways] of [["head", HW], ["end cap", CW]] as [string, Way[]][]) ways.forEach(([x, s], i) => {
+  const B = `Screw plug ${p} ${i + 1}`; plugs.push(B);
+  solid.cylinder({ diameter: 11.3, height: 8, base: [x, 37.5*s, "end_top - 8 mm"], operation: "new", body_name: B, name: B } as any);
+  tube(B + " rim", [B], "join", 13.3, [x, 37.5*s, "end_top - 1.2 mm"], 1.2); hole(B + " pull hole", [B], 2.5, [x, 37.5*s, "end_top - 5 mm"], 6);
+});
+
+// ---- pocket cover: a thin box that clips on the base ----
 function cover(B: string, x0: string, l: string, top: string, low: [number, number], clip: number, at: At) {
   const C = [B];
   make(B, B, [x0, "-depth/2 - 2.4 mm", 0.5], l, "depth + 4.8 mm", `${top} - 0.5 mm`);
@@ -154,32 +202,10 @@ function cover(B: string, x0: string, l: string, top: string, low: [number, numb
   if (low[1] > 1) cut(B + " right opening", C, [`${x0} + ${l} - 2 mm`, "-depth/2 - 0.8 mm", -1], 3, "depth + 1.6 mm", low[1] + 1);
   bar(B + " clip", C, "join", 2.8, `${x0} + (${l})/2 - ${clip / 2} mm`, clip);
 }
-const duct = (B: string, x: string, l: string) => join(B + " duct", [B], [x, "beam_y - 5 mm", "beam_z - 10 mm"], l, 10, "end_top - beam_z + 9 mm");
-const slot = (B: string, x: string, l: string) => cut(B + " beam slot", [B], [x, "beam_y - 1.5 mm", "beam_z - 6 mm"], l, 3, 9.5);
-const C1 = "Cover pocket 1", CH = "Cover head", CC = "Cover end cap", W = "(-pitch/2 - 26.6 mm)";
-const A1: At = [-49.8, 49.8, 90], AH: At = [-162, -50.2, 114], AC: At = [150.2, 188, 114];
+const C1 = "Cover pocket 1", A1: At = [-49.8, 49.8, 90];
 cover(C1, "(-pitch/2 + 0.2 mm)", "(pitch - 0.4 mm)", "pocket_top", [10.3, 10.3], 40, A1);
 hole(C1 + " opening", [C1], 80.8, [0, 0, "pocket_top - 5 mm"], 8);
 soften(C1, "edges", A1, 49.9, "edge");
-cover(CH, "(-pitch/2 - head_l - 2 mm)", "(head_l + 1.8 mm)", "end_top", [0.5, 10.3], 40, AH);
-hole(CH + " button passage", [CH], 18.8, [X, 0, "end_top - 5 mm"], 8);
-duct(CH, "-post_l + 0.5 mm", "post_l - 0.7 mm - pitch/2");
-// funnel: room for a nut down to the beam, then for a cutter
-const funnel = (n: string, operation: string, t: number, z0: number, z1: string) => {
-  const o = { operation, targets: [CH] };
-  solid.cylinder({ ...o, diameter: 23 + 2*t, height: 88.5 - z0, base: [W, 24, z0], name: n + " tube" } as any);
-  solid.cone({ ...o, diameter: 23 + 2*t, top_diameter: 42 + 2*t, height: 9.5, base: [W, 24, 88.5], name: n + " cone" } as any);
-  solid.cylinder({ ...o, diameter: 42 + 2*t, height: `${z1} - 98 mm`, base: [W, 24, 98], name: n + " mouth" } as any);
-};
-funnel("Funnel", "join", 1.2, 10.5, "end_top"); soften(CH, "edges", AH, 49.9, "edge");
-funnel("Funnel inside", "cut", 0, 0, "(end_top + 1 mm)");
-slot(CH, "-post_l", "post_l - pitch/2");
-leds("LED passage", [CH], 5.8, "end_top - 5 mm", 6);
-// open at the bottom: sensor wires leave under the foot, button and LED wires over it
-cut("Cable exit", [CH], ["-pitch/2 - head_l - 5 mm", 34, 0], 6, "depth/2 + 0.8 mm - 34 mm", "base_h + 8 mm");
-cover(CC, `(${E} + 0.2 mm)`, "(cap_l + 1.8 mm)", "end_top", [10.3, 0.5], 16, AC);
-duct(CC, `${E} + 0.2 mm`, "post_r - pitch/2 - 0.7 mm"); soften(CC, "edges", AC, 49.9, "edge");
-slot(CC, E, "post_r - pitch/2");
 
 // ---- bought parts ----
 const BT = "Bought: 16 mm push button", N = "Bought: M16 nut";
@@ -191,7 +217,7 @@ hole("Nut bore", [N], 15.8, [X, 0, "end_top - 11 mm"], 5);
 make("Bought: IR receiver", "Bought: IR receiver", ["-post_l - 11.4 mm", "beam_y - 5 mm", "beam_z - 14.5 mm"], 8, 10, 20);
 make("Bought: IR emitter", "Bought: IR emitter", ["(pockets - 1)*pitch + post_r + 3.4 mm", "beam_y - 5 mm", "beam_z - 14.5 mm"], 8, 10, 20);
 const colour = (bodies: string[], color: string) => cmd("appearance.assign", { bodies, color, opacity: 1 });
-colour([HD, CP], "#e07a2f"); colour([C1, CH, CC], "#f0b27a"); colour([BT, N], "#aeb6bd");
+colour([HD, CP], "#e07a2f"); colour([C1, ...props, ...plugs], "#f0b27a"); colour([BT, N], "#aeb6bd");
 colour(["Bought: IR receiver", "Bought: IR emitter"], "#c03a3a");
 for (const [c, o, col] of [["green", "- 10 mm", "#2fbf5b"], ["amber", "", "#ffb000"], ["blue", "+ 10 mm", "#3b82f6"]]) {
   const n = "Bought: 5 mm LED " + c;
