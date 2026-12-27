@@ -20,7 +20,7 @@
 <main id="main">
 
 <section class="band teal"><h1>Get started</h1><p>A row is one head, one base per pocket and one end cap. It is 15 cm long plus 10 cm per pocket.</p>
-<p class="acts"><a class="btn" href="downloads/openatc-modular-en.zip?v=58fcebae" download>Download everything (ZIP)</a></p>
+<p class="acts"><a class="btn" href="downloads/openatc-modular-en.zip?v=47bdd736" download>Download everything (ZIP)</a></p>
 <p class="acts-note">The STL files of all the parts, the FluidNC and LinuxCNC macros, and the guides as PDF: print settings, assembly, setup and Z zero.</p>
 <nav class="toc" aria-label="On this page"><a href="#machine">Check your machine</a><a href="#print">Print</a><a href="#buy">Buy</a><a href="#pocket">Inside a pocket</a><a href="#assemble">Assemble</a><a href="#design">Change the design</a></nav></section>
 
@@ -40,7 +40,7 @@
 <p>These parts are in PETG. The masses are for solid plastic, so yours will be lower. See the <a href="#settings">print settings</a> below.</p>
 <table class="stack"><thead><tr><th>Part</th><th>Quantity</th><th>Mass</th><th>Files</th></tr></thead><tbody>
 <tr><td>Dovetail test coupon</td><td>1, print it first, with the settings of the base</td><td>7 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Dovetail-test-coupon.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Dovetail-test-coupon.step">STEP</a></td></tr>
-<tr><td>Head test coupon</td><td>1, print it first too, upside down, with the settings of the head</td><td>7 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Head-dovetail-test-coupon.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Head-dovetail-test-coupon.step">STEP</a></td></tr>
+<tr><td>Head test coupon</td><td>1, print it first too, with the settings of the head</td><td>7 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Head-dovetail-test-coupon.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Head-dovetail-test-coupon.step">STEP</a></td></tr>
 <tr><td>Modular base</td><td>1 per pocket</td><td>70 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Modular-Base-holder.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Modular-Base-holder.step">STEP</a></td></tr>
 <tr><td>Modular top main body</td><td>1 per pocket</td><td>190 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Modular-Top-main-body.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Modular-Top-main-body.step">STEP</a></td></tr>
 <tr><td>Pocket cover</td><td>1 per pocket</td><td>67 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Cover-pocket.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Cover-pocket.step">STEP</a></td></tr>
@@ -57,17 +57,18 @@
 <p style="margin-top:1em">The original parts are those of sn3ro, unchanged. The modular base replaces <code>OpenATC-Base-holder</code>. The modular top main body replaces <code>OpenATC-Top-main-body</code>: only its 3 screw holes change, to take threaded inserts. The <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/OpenATC-Shock-absorber.stl">TPU shock absorbers</a> are optional.</p>
 <h3 id="settings" style="margin-top:1.6em">Print settings to start from</h3>
 <p><strong>Not tested yet:</strong> nobody has printed these parts. Common base: PETG, 0.4 mm nozzle, 0.2 mm layers, about 240 °C and a bed at 80 °C, or the values of your spool.</p>
+<p>The STL files are already turned the right way for printing: open them in your slicer and <strong>do not rotate them</strong>. The table says which face is on the bed. The STEP files keep the position of each part in the assembly.</p>
 <table class="stack"><thead><tr><th>Part</th><th>Walls</th><th>Infill, gyroid</th><th>On the bed</th><th>Support</th><th>Filament</th></tr></thead><tbody>
-<tr><td>Modular base</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">As drawn</td><td data-l="Support">No</td><td data-l="Filament">57 g</td></tr>
-<tr><td>Top main body</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">Upside down, the wide opening on the bed</td><td data-l="Support"><strong>Yes</strong>, inside the opening</td><td data-l="Filament">127 g + 10 g</td></tr>
-<tr><td>Bottom main body</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">As drawn, the four lugs on the bed</td><td data-l="Support"><strong>Yes</strong>, in the central hole</td><td data-l="Filament">44 g + 4 g</td></tr>
-<tr><td>Nut holder</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">As drawn, the hexagon up</td><td data-l="Support">No</td><td data-l="Filament">14 g</td></tr>
-<tr><td>Base bottom cover</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">As drawn, the flange on the bed</td><td data-l="Support">No</td><td data-l="Filament">71 g</td></tr>
-<tr><td>Body top cover</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">Upside down</td><td data-l="Support">No</td><td data-l="Filament">32 g</td></tr>
-<tr><td>Head</td><td data-l="Walls">4</td><td data-l="Infill, gyroid">25 %</td><td data-l="On the bed">Upside down, its top on the bed</td><td data-l="Support">No</td><td data-l="Filament">280 g at most</td></tr>
-<tr><td>End cap</td><td data-l="Walls">4</td><td data-l="Infill, gyroid">25 %</td><td data-l="On the bed">Upside down, its top on the bed</td><td data-l="Support">No</td><td data-l="Filament">151 g at most</td></tr>
-<tr><td>Pocket cover</td><td data-l="Walls">3</td><td data-l="Infill, gyroid">15 %</td><td data-l="On the bed">Upside down</td><td data-l="Support">No</td><td data-l="Filament">66 g</td></tr>
-<tr><td>Props, plugs, tube wrench</td><td data-l="Walls">4</td><td data-l="Infill, gyroid">25 %</td><td data-l="On the bed">Prop flat on its back, plug and wrench as drawn</td><td data-l="Support">No</td><td data-l="Filament">58 g in all</td></tr>
+<tr><td>Modular base</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">Its underside</td><td data-l="Support">No</td><td data-l="Filament">57 g</td></tr>
+<tr><td>Top main body</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">The wide opening</td><td data-l="Support"><strong>Yes</strong>, inside the opening</td><td data-l="Filament">127 g + 10 g</td></tr>
+<tr><td>Bottom main body</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">The four lugs</td><td data-l="Support"><strong>Yes</strong>, in the central hole</td><td data-l="Filament">44 g + 4 g</td></tr>
+<tr><td>Nut holder</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">The flat side, hexagon up</td><td data-l="Support">No</td><td data-l="Filament">14 g</td></tr>
+<tr><td>Base bottom cover</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">The flange</td><td data-l="Support">No</td><td data-l="Filament">71 g</td></tr>
+<tr><td>Body top cover</td><td data-l="Walls">5 to 6</td><td data-l="Infill, gyroid">40 to 50 %</td><td data-l="On the bed">Its top</td><td data-l="Support">No</td><td data-l="Filament">32 g</td></tr>
+<tr><td>Head</td><td data-l="Walls">4</td><td data-l="Infill, gyroid">25 %</td><td data-l="On the bed">Its top</td><td data-l="Support">No</td><td data-l="Filament">280 g at most</td></tr>
+<tr><td>End cap</td><td data-l="Walls">4</td><td data-l="Infill, gyroid">25 %</td><td data-l="On the bed">Its top</td><td data-l="Support">No</td><td data-l="Filament">151 g at most</td></tr>
+<tr><td>Pocket cover</td><td data-l="Walls">3</td><td data-l="Infill, gyroid">15 %</td><td data-l="On the bed">Its top</td><td data-l="Support">No</td><td data-l="Filament">66 g</td></tr>
+<tr><td>Props, plugs, tube wrench</td><td data-l="Walls">4</td><td data-l="Infill, gyroid">25 %</td><td data-l="On the bed">Prop on its back, plug on its wide end, wrench with the hexagon up</td><td data-l="Support">No</td><td data-l="Filament">58 g in all</td></tr>
 <tr><td>8 shock absorbers in TPU 95A, only if you do not use the belt</td><td data-l="Walls">4</td><td data-l="Infill, gyroid">100 %</td><td data-l="On the bed">Flat</td><td data-l="Support">No</td><td data-l="Filament">4 g for 8</td></tr>
 </tbody></table>
 <ul style="margin-top:1em">

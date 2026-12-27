@@ -48,7 +48,8 @@ CAD and simulation only. Nothing has been printed, wired or run on a machine yet
 Print the two test coupons first, and make the first tests without a cutter.
 
 guides/   start with 1-get-started.pdf: print settings and parts to buy
-stl/      parts to print, in PETG unless noted, in millimetres
+stl/      parts to print, in PETG unless noted, in millimetres, already turned the right way: do not rotate them
+          Only Top-main-body and Bottom-main-body need supports
 macros/   one macro for FluidNC, the same one for LinuxCNC: use only yours
 
 Parts to print:
@@ -62,7 +63,8 @@ CAO et simulation seulement. Rien n'a encore été imprimé, câblé ni lancé s
 Imprime d'abord les deux éprouvettes, et fais les premiers essais sans fraise.
 
 guides/   commence par 1-demarrer.pdf : réglages d'impression et pièces à acheter
-stl/      pièces à imprimer, en PETG sauf mention contraire, en millimètres
+stl/      pièces à imprimer, en PETG sauf mention contraire, en millimètres, déjà dans le bon sens : ne les retourne pas
+          Seuls le corps haut (Top-main-body) et le corps bas (Bottom-main-body) demandent des supports
 macros/   une macro pour FluidNC, la même pour LinuxCNC : ne prends que la tienne
 
 Pièces à imprimer :

@@ -58,7 +58,7 @@ Masses are for solid plastic, so yours will be lower.
 | Part | Quantity | Mass |
 |---|---|---|
 | `OpenATC-Dovetail-test-coupon` | 1, print it first, with the settings of the base | 7 g |
-| `OpenATC-Head-dovetail-test-coupon` | 1, print it first too, upside down, with the settings of the head | 7 g |
+| `OpenATC-Head-dovetail-test-coupon` | 1, print it first too, with the settings of the head | 7 g |
 | `OpenATC-Modular-Base-holder` | one per pocket, replaces `OpenATC-Base-holder` | 70 g |
 | `OpenATC-Modular-Top-main-body` | one per pocket, replaces `OpenATC-Top-main-body` | 190 g |
 | `OpenATC-Head-left` | 1 | 280 g |
@@ -71,20 +71,22 @@ Masses are for solid plastic, so yours will be lower.
 ### Settings to start from
 
 **Not tested yet:** nobody has printed these parts. Common base: PETG, 0.4 mm nozzle, 0.2 mm layers, about 240 °C and a bed at 80 °C, or the values of your spool.
+
+The STL files are already turned the right way for printing: open them in your slicer and **do not rotate them**. The table says which face is on the bed. The STEP files keep the position of each part in the assembly.
 The filament column comes from a slicer (5 walls and 40 % for the mechanism). The second mass is the support.
 
 | Part | Walls | Infill, gyroid | On the bed | Support | Filament |
 |---|---|---|---|---|---|
-| Modular base | 5 to 6 | 40 to 50 % | As drawn | No | 57 g |
-| Top main body | 5 to 6 | 40 to 50 % | Upside down, the wide opening on the bed | **Yes**, inside the opening | 127 g + 10 g |
-| Bottom main body | 5 to 6 | 40 to 50 % | As drawn, the four lugs on the bed | **Yes**, in the central hole | 44 g + 4 g |
-| Nut holder | 5 to 6 | 40 to 50 % | As drawn, the hexagon up | No | 14 g |
-| Base bottom cover | 5 to 6 | 40 to 50 % | As drawn, the flange on the bed | No | 71 g |
-| Body top cover | 5 to 6 | 40 to 50 % | Upside down | No | 32 g |
-| Head | 4 | 25 % | Upside down, its top on the bed | No | 280 g at most |
-| End cap | 4 | 25 % | Upside down, its top on the bed | No | 151 g at most |
-| Pocket cover | 3 | 15 % | Upside down | No | 66 g |
-| Props, plugs, tube wrench | 4 | 25 % | Prop flat on its back, plug and wrench as drawn | No | 58 g in all |
+| Modular base | 5 to 6 | 40 to 50 % | Its underside | No | 57 g |
+| Top main body | 5 to 6 | 40 to 50 % | The wide opening | **Yes**, inside the opening | 127 g + 10 g |
+| Bottom main body | 5 to 6 | 40 to 50 % | The four lugs | **Yes**, in the central hole | 44 g + 4 g |
+| Nut holder | 5 to 6 | 40 to 50 % | The flat side, hexagon up | No | 14 g |
+| Base bottom cover | 5 to 6 | 40 to 50 % | The flange | No | 71 g |
+| Body top cover | 5 to 6 | 40 to 50 % | Its top | No | 32 g |
+| Head | 4 | 25 % | Its top | No | 280 g at most |
+| End cap | 4 | 25 % | Its top | No | 151 g at most |
+| Pocket cover | 3 | 15 % | Its top | No | 66 g |
+| Props, plugs, tube wrench | 4 | 25 % | Prop on its back, plug on its wide end, wrench with the hexagon up | No | 58 g in all |
 | 8 shock absorbers in TPU 95A, only if you do not use the belt | 4 | 100 % | Flat | No | 4 g for 8 |
 
 - Add walls rather than infill to the parts of the mechanism. They take the shocks and hold the inserts. Keep the fan low.
