@@ -11,9 +11,11 @@ BEAM_Y, BEAM_H, POST_L, POST_R = 13.5, 2.5, 100, 58.5  # beam beside the row axi
 WELL = (-76.6, 24)                     # from pocket 1, along the row and beside it
 TABLE, ROD = 106, 115                  # height of the beam and of the tool setter above the table
 FLOOR = 10                             # bottom of the well
+OFFSET = -30                           # length offset of a tool measured earlier
 STICKOUT, PARKED = 30, 16   # shortest cutter below the nose, parked collet above the pocket top
 class Sim:
-    def __init__(s, path, sets, held=0, target=1, lnc=False, fault=None, start=(200,400), metric=1, absolute=1, g=None, actual=None, coast=0, careless=False):
+    def __init__(s, path, sets, held=0, target=1, lnc=False, fault=None, start=(200,400), metric=1, absolute=1, g=None, actual=None, coast=0, careless=False,
+                 tlo=None, wcs=7, g92=0):
         s.lnc, s.fault, s.careless = lnc, fault, careless
         txt = path.read_text()
         for k, v in sets.items():
@@ -22,7 +24,7 @@ class Sim:
         s.c = dict(sets); s.pos = [*start, -5.0]; s.sp = (0, 0); s.metric, s.abs = metric, absolute
         s.cur, s.sel, s.feed, s.n5399, s.n5063, s.n5070 = held, target, 500, 0, 0, 0
         s.nut = (held if actual is None else actual)      # tool really on the spindle, 0 = none
-        s.beams = 0; s.log = []; s.tlo = 0; s.moves = []; s.unl = 0; s.torque = 0; s.stopped = None; s.pauses = 0
+        s.beams = 0; s.log = []; s.wcs, s.g92 = wcs, g92; s.tlo = (OFFSET if held > 0 else 0) if tlo is None else tlo; s.moves = []; s.unl = 0; s.torque = 0; s.stopped = None; s.pauses = 0
         s.cfg = {}; s.rpm = coast      # rpm = real speed, it ramps at RAMP; moves are taken as instant
         for m in re.finditer(r'(?m)^#<(\w+)> = (-?[\d.]+)', txt): s.cfg.setdefault(m[1], float(m[2]))
         n = int(s.cfg['pockets']); s.park = {i: i != s.nut for i in range(1, n+1)}
@@ -32,7 +34,7 @@ class Sim:
     def get(s, k):
         k = k.lower(); u = 1 if s.metric else 1/25.4
         sysv = dict(_selected_tool=s.sel, _current_tool=s.cur, _metric=s.metric, _absolute=s.abs, _feed=s.feed*u,
-                    _task=1, _abs_z=s.pos[2]*u, _z=(s.pos[2]-s.tlo-7)*u)
+                    _task=1, _abs_z=s.pos[2]*u, _z=(s.pos[2]-s.tlo-s.wcs-s.g92)*u)
         if k in sysv: return sysv[k]
         d = s.G if k[0] == '_' else s.L
         if k not in d: raise Bad('undefined '+k)
@@ -42,8 +44,11 @@ class Sim:
         if t[i] == '#':
             if t[i+1] == '<':
                 j = t.index('>', i); return s.get(t[i+2:j]), j+1
-            m = re.match(r'\d+', t[i+1:]); n = int(m[0])
-            return {5399: s.n5399, 5063: s.n5063, 5070: s.n5070}[n], i+1+len(m[0])
+            if t[i+1] == '[': n, e = s.expr(t, i+1); n = int(n)
+            else: m = re.match(r'\d+', t[i+1:]); n, e = int(m[0]), i+1+len(m[0])
+            if n == 5210 and not s.lnc: raise Bad('no #5210 in FluidNC')
+            u = 1 if s.metric else 1/25.4
+            return {5399: s.n5399, 5063: s.n5063, 5070: s.n5070, 5220: 1, 5223: s.wcs*u, 5210: float(s.g92 != 0), 5213: s.g92*u}[n], e
         if t[i] == '[': return s.expr(t, i)
         if t.startswith('EXISTS[#<', i):
             j = t.index('>]', i); return float(t[i+9:j].lower() in s.G), j+2
@@ -252,7 +257,7 @@ class Sim:
                 s.n5070 = 1
                 s.probes = getattr(s, 'probes', 0)+1
                 z += .2*(s.fault == 'bad_button' and s.probes == 3)
-                s.pos[2] = z; s.n5063 = z if not s.lnc else z-s.tlo-7; return
+                s.pos[2] = z; s.n5063 = z if not s.lnc else z-s.tlo-s.wcs-s.g92; return
             if 53 in g:
                 if not s.abs: raise Bad('G53 in G91')
                 s.move([d.get(a, s.pos[k]) for k, a in enumerate('XYZ')])
@@ -283,6 +288,55 @@ def case(name, expect, **k):
                 if s.cfg['lamp'] >= 0 and s.stopped.startswith('OpenATC STOP'): assert s.duty.get(int(s.cfg['lamp'])) == 50, 'no blinking'
                 if len(expect) > 2: assert s.cur == expect[2], f'tool number {s.cur}'
         except (Bad, AssertionError, KeyError) as e: errors.append((name, f.name, repr(e)))
+PLANK = -80     # machine Z at which a tool of length 0 would touch the work
+class Session:
+    """One machine over several changes: what the controller keeps, the tool in the spindle and the Z zero"""
+    def __init__(s, f, lnc, sets): s.f, s.lnc, s.sets = f, lnc, dict(sets, configured=1, measure=1); s.g = {}; s.wcs = 7; s.power_up()
+    def power_up(s): s.g.clear(); s.reset(); s.cur = 0 if s.lnc else -1; return s
+    def reset(s):                       # stop button: FluidNC forgets the tool and the offset, not the _named values
+        s.tlo = 0; s.cur = -1; s.nut = getattr(s, 'nut', 0); return s
+    def m61(s, q): s.cur = q; return s
+    def by_hand(s, q): s.nut = q; return s
+    def change(s, tool, **k):
+        try: r = Sim(s.f, s.sets, lnc=s.lnc, held=s.cur, target=tool, g=s.g, actual=s.nut, tlo=s.tlo, wcs=s.wcs, **k).run()
+        except Bad as e: s.stop, s.asked = f'crash: {e}', False; return s
+        s.nut, s.cur, s.tlo, s.last = r.nut, r.cur, r.tlo, r
+        s.stop = r.stopped or ''; s.asked = any(e[0] == 'msg' and 'Was the Z zero' in e[1] for e in r.log); return s
+    def zero(s): s.wcs = PLANK + s.length() - s.tlo; return s       # G10 L20 Z0 with the tool on the work
+    def length(s): return 18+3*s.nut
+    def error(s): return round(s.wcs + s.tlo - s.length() - PLANK, 3)    # tip at Z0: above the work if > 0, too deep if < 0
+def z_cases():
+    global n
+    for f, l in FILES:
+        for sets in (dict(pockets=2), dict(pockets=2, sensor=0)):
+            S = lambda: Session(f, l, sets)
+            def check(name, ok, s):
+                global n
+                n += 1
+                if not ok: errors.append(('Z: '+name, f.name, s.stop, s.asked, s.error()))
+            first = lambda: S().m61(0).change(1).zero()
+            s = first(); check('first tool', s.error() == 0 and s.asked, s)
+            for t in (2, 1, 3, 2): s.change(t); check(f'then T{t}', s.error() == 0 and not s.asked and not s.stop, s)
+            s = first().change(0).change(2); check('T0 then T2', s.error() == 0 and not s.asked, s)
+            s = first().power_up().m61(1); check('power-up, tool left in: offset lost, stays high', s.error() > 15, s)
+            s.change(1); check('measured again, zero kept', s.error() == 0 and s.asked and s.nut == 1, s)
+            s = first().change(0).power_up().m61(0).change(2); check('power-up, zero kept, other tool first', s.error() == 0 and s.asked, s)
+            for h in (1, 2):
+                s = first().change(2).change(h).reset().m61(h); check(f'reset with T{h}: stays high', s.error() > 15, s)
+                k = s.cur; s.change(3-h); check(f'reset with T{h}, zero not touched since the last change, other tool', s.error() == 0 and not s.stop, s)
+            s = first().reset().m61(1).change(1); check('reset, measure', s.error() == 0 and not s.stop, s)
+            check('nothing taken or put away', not any(e[0] == 'mv' and e[3] < -50 for e in s.last.log) and s.nut == 1, s)
+            s = first().reset().m61(1).zero().change(2); check('zero set without offset, then another tool', 'not measured' in s.stop and s.nut == 1, s)
+            s.m61(1).change(1); check('... then measured: asks', s.asked and s.error() < 0, s)
+            s.zero().change(2); check('... zero set again', s.error() == 0 and not s.stop and not s.asked, s)
+            s = S().by_hand(1).m61(1).zero().change(2); check('tool mounted by hand at power-up', 'not measured' in s.stop, s)
+            s = S().by_hand(1).m61(1).zero().change(0).change(2); check('... put away first: asks before cutting', s.asked and s.error() < 0, s)
+            s = S().by_hand(1).m61(1).zero().by_hand(0).m61(0).change(1); check('... taken off by hand: asks before cutting', s.asked and s.error() < 0, s)
+            s = first().change(0); s.by_hand(2).m61(2).zero().by_hand(0).m61(0).change(1); check('zero set later without offset', s.asked, s)
+            s = first(); s.sets['measure'] = 0; s.tlo = 0; s.change(2); check('no tool setter: never asks', not s.stop and not s.asked, s)
+            s = first(); s.change(2, metric=0); check('inches', s.error() == 0 and not s.asked and not s.stop, s)
+            s = first().change(0).change(2, metric=0); check('inches, after T0', s.error() == 0 and not s.asked and not s.stop, s)
+            s = first().change(0); s.wcs -= 3; s.change(2, g92=3); check('G92', not s.stop and not s.asked, s)
 if __name__ == '__main__':
     def row(N, ax, d, skew=0, step=100):
         dx, dy = (d*step*(N-1), skew) if ax == 0 else (skew, d*step*(N-1))
@@ -335,11 +389,7 @@ if __name__ == '__main__':
         r.append(ask(Sim(f, c, lnc=l, target=1, g=g).run())); r.append(ask(Sim(f, c, lnc=l, held=1, target=2, g=g).run()))
         Sim(f, c, lnc=l, held=2, target=1, g=g, fault='no_pickup').run(); r.append(ask(Sim(f, c, lnc=l, held=0, target=1, g=g).run())); n += 4
         if r != [True, False, True]: errors.append(('confirmation', f.name, r))
-    # tool length: tool 1 is the reference, tool 2 is 3 mm longer
-    for f, l in FILES:
-        g = {}; c = dict(B, configured=1, measure=1); n += 1
-        a = Sim(f, c, lnc=l, target=1, g=g).run(); b = Sim(f, c, lnc=l, held=1, target=2, g=g); b.tlo = a.tlo; b.run()
-        if (round(a.tlo, 3), round(b.tlo, 3)) != (0, 3): errors.append(('tlo', f.name, a.tlo, b.tlo))
+    z_cases()
     print(f'{n} simulated changes, {len(errors)} failures')
     for e in errors[:25]: print(e)
     sys.exit(bool(errors))

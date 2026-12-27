@@ -20,7 +20,7 @@
 <main id="main">
 
 <section class="band teal"><h1>Set it up</h1><p>One macro runs the change on both controllers. The number of pockets is a single setting.</p>
-<nav class="toc" aria-label="On this page"><a href="#wiring">Wiring</a><a href="#fluidnc">FluidNC</a><a href="#linuxcnc">LinuxCNC</a><a href="#calibrate">Calibrate</a><a href="#test">First tests</a><a href="#sequence">What the macro does</a><a href="#stops">If it stops</a></nav></section>
+<nav class="toc" aria-label="On this page"><a href="#wiring">Wiring</a><a href="#fluidnc">FluidNC</a><a href="#linuxcnc">LinuxCNC</a><a href="#calibrate">Calibrate</a><a href="#test">First tests</a><a href="#sequence">What the macro does</a><a href="#stops">If it stops</a><a href="zero.html">Set the Z zero</a></nav></section>
 
 <section class="band doc" id="wiring"><h2>Wiring</h2>
 <table class="stack"><thead><tr><th>Part</th><th>Connect to</th><th>Notes</th></tr></thead><tbody>
@@ -77,6 +77,7 @@ REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
 <ol style="margin-top:1.2em"><li>Cut the beam by hand and press the button. Look at both inputs change.</li>
 <li>Run changes without a cutter, and tune the speeds in the settings until the nut locks and releases every time.</li>
 <li>Measure the same cutter 20 times, turning the spindle by hand in between. A spread above 0.05 mm means the button is not guided well enough.</li></ol>
+<p>Before the first cut, read <a href="zero.html">how to set the Z zero</a>.</p>
 <p>Then <a href="https://github.com/gwenoleR/OpenATC/issues">tell us what happened</a>, good or bad.</p></section>
 
 <section class="band doc" id="sequence"><h2>What the macro does</h2><ol>
@@ -84,7 +85,7 @@ REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
 <li>Checks that the beam is clear, then that the spindle is loaded or empty, as the tool number says.</li>
 <li>Puts the tool away and checks that the nut is gone, with one retry.</li>
 <li>Takes the new tool and checks that the nut is there and fully screwed on.</li>
-<li>Measures the tool length twice, slowly. The two readings must agree within 0.1 mm. The first tool measured is the reference.</li></ol>
+<li>Measures the tool length twice, slowly. The two readings must agree within 0.1 mm. Your <a href="zero.html">Z zero</a> then stays right for every tool.</li></ol>
 <p>Tools numbered above the number of pockets are changed by hand. <code>T0</code> puts the tool away.</p></section>
 
 <section class="band doc" id="stops"><h2>If it stops</h2>
