@@ -20,7 +20,7 @@
 <main id="main">
 
 <section class="band teal"><h1>Le régler</h1><p>Une même macro fait le changement sur les deux contrôleurs. Le nombre de postes est un simple réglage.</p>
-<nav class="toc" aria-label="Sur cette page"><a href="#wiring">Câblage</a><a href="#fluidnc">FluidNC</a><a href="#linuxcnc">LinuxCNC</a><a href="#calibrate">Calibrer</a><a href="#test">Premiers essais</a><a href="#sequence">Ce que fait la macro</a><a href="#stops">Si elle s'arrête</a><a href="zero.html">Régler le Z</a></nav></section>
+<nav class="toc" aria-label="Sur cette page"><a href="#wiring">Câblage</a><a href="#fluidnc">FluidNC</a><a href="#linuxcnc">LinuxCNC</a><a href="#drive">Variateur</a><a href="#calibrate">Calibrer</a><a href="#test">Premiers essais</a><a href="#sequence">Ce que fait la macro</a><a href="#stops">Si elle s'arrête</a><a href="zero.html">Régler le Z</a></nav></section>
 
 <section class="band doc" id="wiring"><h2>Câblage</h2>
 <table class="stack"><thead><tr><th>Élément</th><th>À relier à</th><th>Remarques</th></tr></thead><tbody>
@@ -62,6 +62,24 @@ user_outputs:                # seulement pour la LED orange, voir `lamp`
 <pre><code>[RS274NGC]
 REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
 
+<section class="band doc" id="drive"><h2>Variateur de broche</h2>
+<p>Un changement d'outil utilise des vitesses qu'un variateur de broche ne voit jamais en usinage. Les chiffres ci-dessous sont calculés pour une broche de 24 000 tr/min à 400 Hz, commandée en 0-10 V. Aucun n'a été mesuré.</p>
+<table class="stack"><thead><tr><th>Étape</th><th>Réglage</th><th>Vitesse</th><th>Sortie du variateur</th><th>Entrée 0-10 V</th></tr></thead><tbody>
+<tr><td>Engager le filet</td><td><code>rpm_engage</code></td><td>200 tr/min</td><td>3,3 Hz</td><td>0,08 V</td></tr>
+<tr><td>Poser l'écrou dans son logement</td><td><code>rpm_settle</code></td><td>300 tr/min</td><td>5 Hz</td><td>0,13 V</td></tr>
+<tr><td>Relâcher après le serrage</td><td><code>rpm_release</code></td><td>400 tr/min</td><td>6,7 Hz</td><td>0,17 V</td></tr>
+<tr><td>Serrer</td><td><code>rpm_tighten</code></td><td>650 tr/min</td><td>10,8 Hz</td><td>0,27 V</td></tr>
+<tr><td>Dévisser</td><td><code>rpm_unscrew</code></td><td>750 tr/min</td><td>12,5 Hz</td><td>0,31 V</td></tr>
+</tbody></table>
+<dl class="defs">
+<dt>Fréquence minimale</dt><dd>Beaucoup de variateurs sont livrés avec un minimum de 100 Hz ou plus. Descends-le à 3 Hz. Ces vitesses ne durent que quelques secondes : n'usine jamais aussi lentement avec une broche refroidie par air.</dd>
+<dt>Marche arrière</dt><dd>Autorise la marche arrière dans les réglages du variateur, et câble l'avant et l'arrière comme deux commandes. Les entrées d'un variateur ne sont pas en logique 3,3 V : mets un relais ou un optocoupleur sur chacune. Un module de 2 relais coûte environ 3 €.</dd>
+<dt>Rampes</dt><dd>Garde les temps d'accélération et de décélération de l'usinage, et écris les mêmes dans <code>spinup_ms</code> et <code>spindown_ms</code>.</dd>
+<dt>Couple à basse vitesse</dt><dd>Si la broche ne démarre pas à 200 tr/min, augmente un peu la compensation de couple du variateur, ou augmente <code>rpm_engage</code>.</dd>
+<dt>Vitesse réelle</dt><dd>Près de zéro, un convertisseur PWM vers 0-10 V peut se tromper de 0,1 V, soit autant que le signal lui-même. Mesure les cinq vitesses avec un tachymètre laser (environ 12 €) et une pastille réfléchissante sur l'écrou. Ajoute ensuite des points à <code>speed_map</code>, par exemple <code>0=0.000% 650=3.100% 24000=100.000%</code>, jusqu'à tomber à moins de 5 %. L'énergie qui serre l'écrou varie comme le carré de la vitesse : deux fois trop vite, c'est quatre fois plus d'énergie.</dd>
+<dt>Défauts du variateur</dt><dd>Le moteur reste alimenté environ 0,1 s après le blocage des crabots. Si le variateur se met en défaut, la carte ne le sait pas, et le programme suivant plongerait une fraise qui ne tourne pas. Regarde l'afficheur du variateur après chaque essai. Mieux : câble son relais de défaut sur l'entrée de pause ou d'arrêt d'urgence.</dd>
+</dl></section>
+
 <section class="band doc" id="calibrate"><h2>Calibrer</h2>
 <dl class="defs">
 <dt>Postes : <code>p1_x/y</code>, <code>pn_x/y</code></dt><dd>Avec le nez de broche nu, trouve le centre du premier et du dernier poste. La macro place les autres entre les deux, et s'arrête si les deux points ne correspondent pas au nombre de postes.</dd>
@@ -73,12 +91,16 @@ REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
 </dl></section>
 
 <section class="band doc" id="test"><h2>Premiers essais</h2>
-<div class="warn"><p><strong>Sans fraise, et la main sur l'arrêt d'urgence.</strong> Le serrage vient de l'arrêt brutal d'une broche qui tourne. Mets des protections, porte des lunettes et cherche des fissures sur les pièces imprimées.</p></div>
-<ol style="margin-top:1.2em"><li>Coupe le faisceau avec la main et appuie sur le bouton. Regarde les deux entrées changer.</li>
-<li>Fais des changements sans fraise, et ajuste les vitesses dans les réglages jusqu'à ce que l'écrou se bloque et se libère à chaque fois.</li>
-<li>Mesure la même fraise 20 fois, en tournant la broche à la main entre deux mesures. Un écart de plus de 0,05 mm veut dire que le bouton est mal guidé.</li></ol>
+<div class="warn"><p><strong>Pas de fraise coupante avant l'étape 6, et la main sur l'arrêt d'urgence.</strong> Le serrage vient de l'arrêt brutal d'une broche qui tourne. Mets des protections, porte des lunettes et cherche des fissures sur les pièces imprimées.</p></div>
+<ol style="margin-top:1.2em"><li><strong>Entrées.</strong> Coupe le faisceau avec la main et appuie sur le bouton. Regarde les deux entrées changer.</li>
+<li><strong>Vitesses.</strong> Broche seule, loin de la rangée : mesure les cinq vitesses du tableau du <a href="#drive">variateur</a>. Continue quand elles sont à moins de 5 %.</li>
+<li><strong>20 changements avec un seul poste.</strong> Mets une pige en acier sans tranchant dans la pince, une goupille ou la queue d'une fraise cassée : serrer une pince vide peut la déformer. L'écrou doit se bloquer et se libérer 20 fois sur 20.</li>
+<li><strong>Couple.</strong> Après quelques-uns de ces changements, desserre l'écrou à la main avec une clé dynamométrique (5 à 25 Nm, environ 25 €) et note la valeur. Le projet d'origine annonce environ 8 Nm. Compare avec le tableau du fabricant de tes pinces, par exemple <a href="https://usa.rego-fix.com/rego_torque.pdf">REGO-FIX</a>.</li>
+<li><strong>Usure.</strong> Après 50 changements, retire le capot du poste. Regarde les crabots, les inserts, les amortisseurs et les vis.</li>
+<li><strong>Glissement.</strong> Laisse le changeur prendre une fraise de 6 mm. Trace un trait sur sa queue au ras de la pince et note le décalage de longueur (<code>TLO</code> dans la réponse à <code>$#</code>). Fais une passe dans du contreplaqué, envoie <code>G49</code>, puis mesure de nouveau l'outil comme l'explique <a href="zero.html">Régler le Z</a>. Réussi : le trait n'a pas bougé et la longueur a changé de moins de 0,05 mm. Si ça glisse, monte <code>rpm_tighten</code> par pas de 50 tr/min et reprends à l'étape 3.</li>
+<li><strong>Palpeur.</strong> Mesure la même fraise 20 fois, en tournant la broche à la main entre deux mesures. Un écart de plus de 0,05 mm veut dire que le bouton est mal guidé.</li></ol>
 <p>Avant la première coupe, lis <a href="zero.html">comment régler le Z</a>.</p>
-<p>Ensuite, <a href="https://github.com/gwenoleR/OpenATC/issues">raconte-nous ce qui s'est passé</a>, en bien ou en mal.</p></section>
+<p>Ensuite, <a href="https://github.com/gwenoleR/OpenATC/issues">raconte-nous ce qui s'est passé</a>, en bien ou en mal, avec tes chiffres : vitesses, couple, nombre de changements, glissement.</p></section>
 
 <section class="band doc" id="sequence"><h2>Ce que fait la macro</h2><ol>
 <li>Elle arrête la broche et attend avant de s'approcher de quoi que ce soit.</li>

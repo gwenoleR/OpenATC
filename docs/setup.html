@@ -20,7 +20,7 @@
 <main id="main">
 
 <section class="band teal"><h1>Set it up</h1><p>One macro runs the change on both controllers. The number of pockets is a single setting.</p>
-<nav class="toc" aria-label="On this page"><a href="#wiring">Wiring</a><a href="#fluidnc">FluidNC</a><a href="#linuxcnc">LinuxCNC</a><a href="#calibrate">Calibrate</a><a href="#test">First tests</a><a href="#sequence">What the macro does</a><a href="#stops">If it stops</a><a href="zero.html">Set the Z zero</a></nav></section>
+<nav class="toc" aria-label="On this page"><a href="#wiring">Wiring</a><a href="#fluidnc">FluidNC</a><a href="#linuxcnc">LinuxCNC</a><a href="#drive">Spindle drive</a><a href="#calibrate">Calibrate</a><a href="#test">First tests</a><a href="#sequence">What the macro does</a><a href="#stops">If it stops</a><a href="zero.html">Set the Z zero</a></nav></section>
 
 <section class="band doc" id="wiring"><h2>Wiring</h2>
 <table class="stack"><thead><tr><th>Part</th><th>Connect to</th><th>Notes</th></tr></thead><tbody>
@@ -62,6 +62,24 @@ user_outputs:                # only for the amber LED, see `lamp`
 <pre><code>[RS274NGC]
 REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
 
+<section class="band doc" id="drive"><h2>Spindle drive</h2>
+<p>A tool change uses speeds that a spindle drive (VFD) never sees in normal work. The figures below are calculated for a 24,000 rpm, 400 Hz spindle on a 0-10 V input. None of them has been measured.</p>
+<table class="stack"><thead><tr><th>Step</th><th>Setting</th><th>Speed</th><th>Drive output</th><th>0-10 V input</th></tr></thead><tbody>
+<tr><td>Engage the thread</td><td><code>rpm_engage</code></td><td>200 rpm</td><td>3.3 Hz</td><td>0.08 V</td></tr>
+<tr><td>Seat the nut in its holder</td><td><code>rpm_settle</code></td><td>300 rpm</td><td>5 Hz</td><td>0.13 V</td></tr>
+<tr><td>Back off after tightening</td><td><code>rpm_release</code></td><td>400 rpm</td><td>6.7 Hz</td><td>0.17 V</td></tr>
+<tr><td>Tighten</td><td><code>rpm_tighten</code></td><td>650 rpm</td><td>10.8 Hz</td><td>0.27 V</td></tr>
+<tr><td>Unscrew</td><td><code>rpm_unscrew</code></td><td>750 rpm</td><td>12.5 Hz</td><td>0.31 V</td></tr>
+</tbody></table>
+<dl class="defs">
+<dt>Minimum frequency</dt><dd>Many drives are delivered with a minimum of 100 Hz or more. Lower it to 3 Hz. These speeds last a few seconds only: never cut that slowly with an air-cooled spindle.</dd>
+<dt>Reverse</dt><dd>Allow reverse in the settings of the drive, and wire forward and reverse as two commands. The inputs of a drive are not 3.3 V logic: put a relay or an optocoupler on each one. A module with 2 relays costs about 3 €.</dd>
+<dt>Ramps</dt><dd>Keep the acceleration and deceleration times of normal work, and write the same times in <code>spinup_ms</code> and <code>spindown_ms</code>.</dd>
+<dt>Torque at low speed</dt><dd>If the spindle does not start at 200 rpm, raise the torque boost of the drive a little, or raise <code>rpm_engage</code>.</dd>
+<dt>Real speed</dt><dd>Near zero, a PWM to 0-10 V converter can be wrong by 0.1 V, which is as much as the signal itself. Measure the five speeds with a laser tachometer (about 12 €) and a reflective mark on the nut. Then add points to <code>speed_map</code>, for example <code>0=0.000% 650=3.100% 24000=100.000%</code>, until they are within 5 %. The energy that tightens the nut grows with the square of the speed: twice too fast is four times the energy.</dd>
+<dt>Drive faults</dt><dd>The motor is still powered for about 0.1 s after the dogs have locked. If the drive trips, the controller does not know, and the next program would plunge a cutter that does not turn. Look at the display of the drive after each test. Better: wire its fault relay to the feed hold or the emergency stop input.</dd>
+</dl></section>
+
 <section class="band doc" id="calibrate"><h2>Calibrate</h2>
 <dl class="defs">
 <dt>Pockets: <code>p1_x/y</code>, <code>pn_x/y</code></dt><dd>With the bare spindle nose, find the centre of the first and of the last pocket. The macro places the others between them, and stops if the two points do not fit the number of pockets.</dd>
@@ -73,12 +91,16 @@ REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
 </dl></section>
 
 <section class="band doc" id="test"><h2>First tests</h2>
-<div class="warn"><p><strong>No cutter, and a hand on the emergency stop.</strong> Tightening works by stopping a turning spindle abruptly. Put guards in place, wear eye protection and check the printed parts for cracks.</p></div>
-<ol style="margin-top:1.2em"><li>Cut the beam by hand and press the button. Look at both inputs change.</li>
-<li>Run changes without a cutter, and tune the speeds in the settings until the nut locks and releases every time.</li>
-<li>Measure the same cutter 20 times, turning the spindle by hand in between. A spread above 0.05 mm means the button is not guided well enough.</li></ol>
+<div class="warn"><p><strong>No sharp cutter until step 6, and a hand on the emergency stop.</strong> Tightening works by stopping a turning spindle abruptly. Put guards in place, wear eye protection and check the printed parts for cracks.</p></div>
+<ol style="margin-top:1.2em"><li><strong>Inputs.</strong> Cut the beam by hand and press the button. Look at both inputs change.</li>
+<li><strong>Speeds.</strong> Spindle alone, away from the row: measure the five speeds of the <a href="#drive">spindle drive</a> table. Go on when they are within 5 %.</li>
+<li><strong>20 changes with one pocket.</strong> Put a blunt steel pin in the collet, a dowel pin or the shank of a broken cutter: tightening an empty collet can deform it. The nut must lock and release 20 times out of 20.</li>
+<li><strong>Torque.</strong> After some of these changes, loosen the nut by hand with a torque wrench (5 to 25 Nm, about 25 €) and note the value. The original project reports about 8 Nm. Compare with the table of your collet maker, for example <a href="https://usa.rego-fix.com/rego_torque.pdf">REGO-FIX</a>.</li>
+<li><strong>Wear.</strong> After 50 changes, take the pocket cover off. Look at the dogs, the inserts, the shock absorbers and the screws.</li>
+<li><strong>Slip.</strong> Let the changer take a 6 mm cutter. Draw a line on its shank at the face of the collet and note the length offset (<code>TLO</code> in the answer to <code>$#</code>). Cut one pass in plywood, send <code>G49</code>, then measure the tool again as explained in <a href="zero.html">Set the Z zero</a>. Pass: the line has not moved and the length has changed by less than 0.05 mm. If it slips, raise <code>rpm_tighten</code> by 50 rpm at a time and start again at step 3.</li>
+<li><strong>Tool setter.</strong> Measure the same cutter 20 times, turning the spindle by hand in between. A spread above 0.05 mm means the button is not guided well enough.</li></ol>
 <p>Before the first cut, read <a href="zero.html">how to set the Z zero</a>.</p>
-<p>Then <a href="https://github.com/gwenoleR/OpenATC/issues">tell us what happened</a>, good or bad.</p></section>
+<p>Then <a href="https://github.com/gwenoleR/OpenATC/issues">tell us what happened</a>, good or bad, with your numbers: speeds, torque, number of changes, slip.</p></section>
 
 <section class="band doc" id="sequence"><h2>What the macro does</h2><ol>
 <li>Stops the spindle and waits before going near anything.</li>
