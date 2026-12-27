@@ -11,7 +11,7 @@
 <link rel="alternate" hreflang="en" href="../build.html">
 <link rel="alternate" hreflang="fr" href="build.html">
 <link rel="icon" href="../assets/icon.svg?v=260b71d6">
-<link rel="stylesheet" href="../assets/site.css?v=3b034c12">
+<link rel="stylesheet" href="../assets/site.css?v=71159841">
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -20,23 +20,29 @@
 <main id="main">
 
 <section class="band teal"><h1>Démarrer</h1><p>Une rangée se compose d'une tête, d'une embase par poste et d'un embout. Elle mesure 15 cm, plus 10 cm par poste.</p>
+<p class="acts"><a class="btn" href="../downloads/openatc-modular-fr.zip?v=6a220687" download>Tout télécharger (ZIP)</a></p>
+<p class="acts-note">Les STL de toutes les pièces, les macros FluidNC et LinuxCNC, et les guides en PDF : réglages d'impression, montage, réglages de la machine et zéro Z.</p>
 <nav class="toc" aria-label="Sur cette page"><a href="#print">Imprimer</a><a href="#buy">Acheter</a><a href="#pocket">Dans un poste</a><a href="#assemble">Assembler</a><a href="#design">Modifier le dessin</a></nav></section>
 
-<section class="band doc" id="print"><h2>Imprimer les nouvelles pièces</h2>
-<p>Ces nouvelles pièces sont en PETG. Les masses sont celles de pièces pleines, donc les tiennes seront plus légères. Les <a href="#settings">réglages d'impression</a> sont plus bas.</p>
+<section class="band doc" id="print"><h2>Imprimer les pièces</h2>
+<p>Ces pièces sont en PETG. Les masses sont celles de pièces pleines, donc les tiennes seront plus légères. Les <a href="#settings">réglages d'impression</a> sont plus bas.</p>
 <table class="stack"><thead><tr><th>Pièce</th><th>Quantité</th><th>Masse</th><th>Fichiers</th></tr></thead><tbody>
 <tr><td>Éprouvette de queue d'aronde</td><td>1, à imprimer en premier, avec les réglages de l'embase</td><td>7 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Dovetail-test-coupon.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Dovetail-test-coupon.step">STEP</a></td></tr>
 <tr><td>Éprouvette de la tête</td><td>1, à imprimer aussi en premier, à l'envers, avec les réglages de la tête</td><td>7 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Head-dovetail-test-coupon.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Head-dovetail-test-coupon.step">STEP</a></td></tr>
 <tr><td>Embase modulaire</td><td>1 par poste</td><td>70 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Modular-Base-holder.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Modular-Base-holder.step">STEP</a></td></tr>
 <tr><td>Corps haut modulaire</td><td>1 par poste</td><td>190 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Modular-Top-main-body.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Modular-Top-main-body.step">STEP</a></td></tr>
 <tr><td>Capot de poste</td><td>1 par poste</td><td>67 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Cover-pocket.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Cover-pocket.step">STEP</a></td></tr>
+<tr><td>Corps bas</td><td>1 par poste, pièce d'origine</td><td>56 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/OpenATC-Bottom-main-body.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/OpenATC-Bottom-main-body.step">STEP</a></td></tr>
+<tr><td>Porte-écrou</td><td>1 par poste, pièce d'origine</td><td>15 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/OpenATC-ER20-A-Nut-holder.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/OpenATC-ER20-A-Nut-holder.step">STEP</a></td></tr>
+<tr><td>Capot bas</td><td>1 par poste, pièce d'origine</td><td>89 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/OpenATC-Base-bottom-cover.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/OpenATC-Base-bottom-cover.step">STEP</a></td></tr>
+<tr><td>Capot haut</td><td>1 par poste, pièce d'origine</td><td>36 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/OpenATC-Body-top-cover.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/OpenATC-Body-top-cover.step">STEP</a></td></tr>
 <tr><td>Tête</td><td>1</td><td>280 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Head-left.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Head-left.step">STEP</a></td></tr>
 <tr><td>Embout</td><td>1</td><td>151 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-End-cap-right.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-End-cap-right.step">STEP</a></td></tr>
 <tr><td>Cale de capteur</td><td>2</td><td>7 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Sensor-prop.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Sensor-prop.step">STEP</a></td></tr>
 <tr><td>Bouchon de vis</td><td>5</td><td>1 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Screw-plug.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Screw-plug.step">STEP</a></td></tr>
 <tr><td>Clé tube pour l'écrou du bouton</td><td>1, outil</td><td>39 g</td><td><a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/modular/OpenATC-Button-wrench.stl">STL</a> <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/step/modular/OpenATC-Button-wrench.step">STEP</a></td></tr>
 </tbody></table>
-<p style="margin-top:1em">Chaque poste demande aussi les <a href="https://github.com/gwenoleR/OpenATC/tree/main/hardware/step">pièces d'origine d'OpenATC</a>, montrées plus bas. L'embase modulaire remplace <code>OpenATC-Base-holder</code>. Le corps haut modulaire remplace <code>OpenATC-Top-main-body</code> : seuls ses 3 trous de vis changent, pour recevoir des inserts filetés. Le porte-écrou, qui se trouve dans le même fichier d'origine, reste à imprimer.</p>
+<p style="margin-top:1em">Les pièces d'origine sont celles de sn3ro, sans changement. L'embase modulaire remplace <code>OpenATC-Base-holder</code>. Le corps haut modulaire remplace <code>OpenATC-Top-main-body</code> : seuls ses 3 trous de vis changent, pour recevoir des inserts filetés. Les <a href="https://github.com/gwenoleR/OpenATC/raw/main/hardware/stl/OpenATC-Shock-absorber.stl">amortisseurs en TPU</a> sont en option.</p>
 <h3 id="settings" style="margin-top:1.6em">Réglages d'impression de départ</h3>
 <p><strong>Pas encore testés :</strong> personne n'a imprimé ces pièces. Base commune : PETG, buse de 0,4 mm, couches de 0,2 mm, environ 240 °C et plateau à 80 °C, ou les valeurs de ta bobine.</p>
 <table class="stack"><thead><tr><th>Pièce</th><th>Parois</th><th>Remplissage gyroïde</th><th>Sur le plateau</th><th>Support</th><th>Filament</th></tr></thead><tbody>
