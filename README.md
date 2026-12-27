@@ -20,6 +20,7 @@ This repository is a fork of [sn3ro/OpenATC](https://github.com/sn3ro/OpenATC). 
 | See what it is | [Home page](https://gwenoler.github.io/OpenATC/) | [Modular version guide](docs/modular.md) |
 | Turn the model around, take it apart | [3D view](https://gwenoler.github.io/OpenATC/viewer/) | [SolidCraft and CadQuery sources](hardware/cad/modular) |
 | Watch a tool change | [Video](https://gwenoler.github.io/OpenATC/#video) | [MP4 file](media/animations/openatc-modular-tool-change.mp4) |
+| Download everything at once | [ZIP in English](https://gwenoler.github.io/OpenATC/downloads/openatc-modular-en.zip), [in French](https://gwenoler.github.io/OpenATC/downloads/openatc-modular-fr.zip) | [docs/downloads](docs/downloads) |
 | Print, buy, assemble | [Get started](https://gwenoler.github.io/OpenATC/build.html), [illustrated manual](https://gwenoler.github.io/OpenATC/manual.html) | [STL](hardware/stl/modular), [STEP](hardware/step/modular), [parts list](hardware/bom/openatc_modular_bom.md) |
 | Wire, configure, calibrate | [Setup guide](https://gwenoler.github.io/OpenATC/setup.html) | [Macro reference](cnc-config/README.md) |
 
@@ -56,12 +57,12 @@ The mechanism inside each pocket is the original one, unchanged.
 ## Build it
 
 1. Print the [dovetail test coupon](hardware/stl/modular/OpenATC-Dovetail-test-coupon.stl) (7 g) and check that its halves slide together.
-2. Follow [Get started](https://gwenoler.github.io/OpenATC/build.html), then the [illustrated manual](https://gwenoler.github.io/OpenATC/manual.html). Each pocket needs the original parts too: [STEP files](hardware/step), [parts list](hardware/bom/openatc_bom.md).
+2. Follow [Get started](https://gwenoler.github.io/OpenATC/build.html), then the [illustrated manual](https://gwenoler.github.io/OpenATC/manual.html). Each pocket needs the original parts too: [STL](hardware/stl), [STEP](hardware/step), [parts list](hardware/bom/openatc_bom.md).
 3. Follow the [setup guide](https://gwenoler.github.io/OpenATC/setup.html), then test without a cutter.
 
 ## The original OpenATC
 
-The files of sn3ro are kept as they were:
+The files of sn3ro are kept as they were. The STL files were made from his STEP files for this fork:
 
 - [Fusion 360 files](hardware/cad) and [STEP files](hardware/step)
 - [Parts list](hardware/bom/openatc_bom.md)
@@ -78,7 +79,8 @@ OpenATC/
 │  │  └─ modular/    modular version: CadQuery and SolidCraft sources
 │  ├─ step/          original parts
 │  │  └─ modular/    modular parts
-│  ├─ stl/modular/   modular parts, ready to slice
+│  ├─ stl/           original parts still used by the modular version
+│  │  └─ modular/    modular parts, ready to slice
 │  └─ bom/           parts lists, original and modular
 ├─ cnc-config/
 │  ├─ fluidnc/       modular macro (the source)
@@ -103,6 +105,9 @@ You build and use this system **at your own risk**.
 
 The most useful help right now is a real test. Print the coupon or a full pocket, then [open an issue](https://github.com/gwenoleR/OpenATC/issues) to say what
 happened, good or bad. Fixes to the CAD, the macros and the documentation are welcome too.
+
+After a change to a part, a macro or a page of the website, run `python docs/make_package.py`: it rebuilds the ZIP files of the website.
+`python docs/make_package.py --check` says whether they are up to date.
 
 ## License
 
