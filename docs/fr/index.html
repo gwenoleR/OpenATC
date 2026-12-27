@@ -10,8 +10,8 @@
 <meta property="og:description" content="Un changeur d'outil automatique open source pour fraiseuses CNC de loisir à broche ER20 : postes imprimés en 3D qui s'emboîtent, un seul capteur infrarouge et un palpeur intégré.">
 <link rel="alternate" hreflang="en" href="../index.html">
 <link rel="alternate" hreflang="fr" href="index.html">
-<link rel="icon" href="../assets/icon.svg?v=260b71d6">
-<link rel="stylesheet" href="../assets/site.css?v=1e84fdd2">
+<link rel="icon" href="../assets/icon.svg?v=201d369b">
+<link rel="stylesheet" href="../assets/site.css?v=0fb0c053">
 </head>
 <body>
 <a class="skip" href="#main">Aller au contenu</a>
@@ -22,26 +22,26 @@
 <section class="band teal hero">
 <div class="txt"><h1>Un changeur d'outil qui s'agrandit poste par poste</h1>
 <p>OpenATC change les outils ER20 d'une CNC de loisir, avec des pièces imprimées en 3D et de la visserie courante. Cette version modulaire ajoute des postes qui s'emboîtent, un capteur qui contrôle chaque changement et un palpeur.</p></div>
-<div id="stage"></div>
+<div id="stage"><button id="pause" type="button" aria-label="Mettre l'animation en pause" hidden><svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M5 3h3.5v14H5zM11.5 3H15v14h-3.5z"/></svg></button></div>
 <div class="bar"><div class="step" role="group" aria-label="Nombre de postes"><button id="less" type="button" aria-label="Retirer un poste">&minus;</button><output id="count">2 postes</output><button id="more" type="button" aria-label="Ajouter un poste">+</button></div>
 <p id="size" aria-live="polite">35 cm de long. Un seul capteur pour la rangée.</p>
-<div class="acts"><a class="btn" href="build.html">Démarrer</a><a class="btn alt" href="#video">Voir un changement d'outil</a></div></div>
+<div class="acts"><a class="btn" href="build.html">Démarrer</a><a class="btn alt" href="#video">Voir la vidéo complète</a></div></div>
 </section>
 
 <section class="band" id="how">
 <h2>La broche serre elle-même son écrou</h2>
 <p>Il n'y a ni clé, ni moteur, ni air comprimé dans le poste. Il arrête net l'écrou qui tourne, et c'est l'inertie de la broche qui serre. Le projet d'origine annonce environ 8 Nm vers 700 tr/min avec une broche de 2,2 kW.</p>
 <ol class="steps">
-<li><img src="../assets/step-thread.jpg?v=705bc646" width="520" height="540" alt="Coupe : la broche est posée sur l'écrou tenu dans le poste"><h3>Visser</h3><p>La broche tourne lentement. Le ressort du haut pousse l'écrou vers le filetage.</p></li>
-<li><img src="../assets/step-speed.jpg?v=8ebf497f" width="520" height="540" alt="Coupe : l'écrou et le corps haut tournent avec la broche"><h3>Prendre de l'élan</h3><p>L'écrou, son porte-écrou et le corps haut tournent avec la broche.</p></li>
-<li><img src="../assets/step-stop.jpg?v=bcf5794c" width="520" height="540" alt="Coupe : la broche est descendue et les ressorts sont comprimés"><h3>Arrêter net</h3><p>Une descente rapide engage les crabots. L'écrou s'arrête, la broche non, et l'écrou se bloque. Puis une seconde fois.</p></li>
-<li><img src="../assets/step-check.jpg?v=e2dd0c29" width="520" height="540" alt="Coupe : broche nue au-dessus de l'outil rangé, faisceau rouge intact"><h3>Libérer</h3><p>Pour ranger un outil, le même geste à l'envers dévisse l'écrou. Il reste dans son poste avec la pince et la fraise.</p></li>
+<li><img src="../assets/step-thread.jpg?v=5178710b" width="520" height="540" alt="Coupe : la broche est posée sur l'écrou tenu dans le poste"><h3>Visser</h3><p>La broche tourne lentement. Le ressort du haut pousse l'écrou vers le filetage.</p></li>
+<li><img src="../assets/step-speed.jpg?v=fcfce3d6" width="520" height="540" alt="Coupe : l'écrou et le corps haut tournent avec la broche"><h3>Prendre de l'élan</h3><p>L'écrou, son porte-écrou et le corps haut tournent avec la broche.</p></li>
+<li><img src="../assets/step-stop.jpg?v=c8bff54f" width="520" height="540" alt="Coupe : la broche est descendue et les ressorts sont comprimés"><h3>Arrêter net</h3><p>Une descente rapide engage les crabots. L'écrou s'arrête, la broche non, et l'écrou se bloque. Puis une seconde fois.</p></li>
+<li><img src="../assets/step-check.jpg?v=900266fb" width="520" height="540" alt="Coupe : broche nue au-dessus de l'outil rangé, faisceau rouge intact"><h3>Libérer</h3><p>Pour ranger un outil, le même geste à l'envers dévisse l'écrou. Il reste dans son poste avec la pince et la fraise.</p></li>
 </ol>
 </section>
 
 <section class="band teal" id="video">
 <h2>Un changement complet, de l'outil 1 à l'outil 2</h2>
-<video controls preload="none" width="1280" height="720" poster="../assets/video-poster-fr.jpg?v=d430c281" src="../assets/tool-change-fr.mp4?v=16ec62e4" style="width:100%"></video>
+<video controls preload="none" width="1280" height="720" poster="../assets/video-poster-fr.jpg?v=c8728d71" src="../assets/tool-change-fr.mp4?v=ede1f37e" style="width:100%"></video>
 <p style="margin:14px auto 0;max-width:1240px">72 secondes, sans son. Animation faite à partir du modèle CAO, avec des rotations ralenties et des attentes raccourcies.</p>
 </section>
 
@@ -55,7 +55,7 @@
 <dt>La broche est-elle vraiment vide ?</dt><dd>Le contrôle se fait au-dessus d'un entonnoir dans la tête, où un outil oublié ne touche rien.</dd>
 <dt>Y a-t-il une fraise, et de quelle longueur ?</dt><dd>Le faisceau ne voit pas la fraise. Le palpeur, un bouton poussoir de 16 mm dans la tête, détecte une fraise absente et mesure la longueur.</dd>
 </dl></div>
-<img src="../assets/tool-setter.jpg?v=a86e88b7" width="524" height="540" alt="Une fraise appuie sur le bouton en acier du palpeur, à côté des trois voyants" style="width:100%;border-radius:6px">
+<img src="../assets/tool-setter.jpg?v=c3564bb6" width="524" height="540" alt="Une fraise appuie sur le bouton en acier du palpeur, à côté des trois voyants" style="width:100%;border-radius:6px">
 </div>
 </section>
 
@@ -100,6 +100,6 @@
 </div></footer>
 <script src="../assets/site.js?v=e07ec8e4"></script>
 <script src="../assets/three.min.js?v=9274bbce"></script>
-<script src="../assets/hero.js?v=e6a46359"></script>
+<script src="../assets/hero.js?v=aead058c"></script>
 </body>
 </html>
