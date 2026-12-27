@@ -13,7 +13,7 @@ One block made of a head, one base per pocket and an end cap. Length: 100 mm per
 | Checked | How |
 |---|---|
 | Fit of the parts, no collision between them | in CAD, on 1, 2 and 4 pockets |
-| Macros, including sensor and tool setter faults | about 7,000 changes on a simulator written for this project, not on the real firmwares |
+| Macros, including sensor and tool setter faults | about 7,000 changes on a simulator written for this project, then about 20 cases on each real firmware (FluidNC 4.1.1, LinuxCNC 2.9.10) running on a computer with a virtual machine |
 
 | Not checked yet |
 |---|

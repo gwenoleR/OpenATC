@@ -47,7 +47,7 @@
 
 <section class="band doc" id="stops"><h2>Si la macro s'arrête</h2>
 <dl class="defs">
-<dt><code>tool #1 was not measured so the Z zero is not safe</code></dt><dd>Tu demandes un autre outil alors que celui en place n'a pas été mesuré. Elle n'a rien bougé. Efface l'alarme, envoie <code>M61 Q1</code>, fais mesurer l'outil comme ci-dessus, puis refais ton Z.</dd>
+<dt><code>tool 1 not measured, Z zero not safe</code></dt><dd>Tu demandes un autre outil alors que celui en place n'a pas été mesuré. Elle n'a rien bougé. Efface l'alarme, envoie <code>M61 Q1</code>, fais mesurer l'outil comme ci-dessus, puis refais ton Z.</dd>
 <dt><code>Was the Z zero set with a measured tool?</code></dt><dd>L'outil est mesuré, mais ton Z est peut-être plus ancien. Reprends si tu l'avais fait avec un outil mesuré, ou si aucun programme ne tourne. Sinon, arrête le programme et refais ton Z. Elle le demande une fois après chaque mise sous tension.</dd>
 </dl>
 </section>
@@ -55,7 +55,8 @@
 <section class="band doc" id="check"><h2>Vérifier avant de couper</h2>
 <p>La première fois, fais l'essai à la main. Pose ton Z avec T1, prends T2, puis envoie <code>G90 G0 Z20</code>. Mesure au réglet : la pointe doit être à 20 mm au-dessus de la planche. Refais-le avec chaque outil.</p>
 <p>Attention aux macros de palpage qui écrivent le zéro en coordonnées machine, avec <code>G10 L2</code> : elles ignorent la longueur de l'outil. Utilise <code>G10 L20</code>.</p>
-<p>Ce comportement est vérifié sur un simulateur maison et dans le code de FluidNC, pas encore sur une machine. <a href="setup.html">Retour aux réglages</a>.</p>
+<p>Désactive la correction de longueur d'outil, <code>G43 H</code>, dans le post-processeur de ta FAO. LinuxCNC prendrait la longueur de sa table d'outils à la place de celle mesurée, et FluidNC arrête le programme.</p>
+<p>Ce comportement est vérifié avec le vrai code de FluidNC et de LinuxCNC lancé sur ordinateur, pas encore sur une machine. <a href="setup.html">Retour aux réglages</a>.</p>
 </section>
 
 </main>

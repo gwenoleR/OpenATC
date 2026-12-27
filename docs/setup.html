@@ -33,7 +33,7 @@
 </tbody></table></section>
 
 <section class="band doc" id="fluidnc"><h2>FluidNC</h2>
-<ol><li>Download <a href="https://github.com/gwenoleR/OpenATC/raw/main/cnc-config/fluidnc/openatc_change.nc">openatc_change.nc</a> and fill in the settings at the top.</li><li>Set <code>configured</code> to 1 once every value is yours.</li><li>Copy the file to the SD card.</li><li>Add this to your configuration, with your own pins and spindle.</li></ol>
+<ol><li>Download <a href="https://github.com/gwenoleR/OpenATC/raw/main/cnc-config/fluidnc/openatc_change.nc">openatc_change.nc</a> and fill in the settings at the top.</li><li>Set <code>configured</code> to 1 once every value is yours.</li><li>Copy the file to the SD card. FluidNC refuses lines longer than 127 characters, so keep your comments short.</li><li>Add this to your configuration, with your own pins and spindle.</li></ol>
 <pre><code>probe:
   toolsetter_pin: gpio.36:high     # example. Contact to GND, 1 kOhm pull-up to 3.3 V: high = open = touched.
                                    # A clip-on Z probe can stay on `pin`: either one triggers.
@@ -114,6 +114,7 @@ REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
 <dl class="defs">
 <dt>It asks which tool is in the spindle</dt><dd>Controllers forget it at power-up. In FluidNC, clear the alarm, look at the tool, then send <code>M61 Qn</code>, where n is its number, or 0 for an empty spindle. Never put <code>M61</code> in a startup macro.</dd>
 <dt>Beam blocked or sensor off</dt><dd>Clean the windows, then check the power of the sensor. Dust and a dead sensor both stop the machine.</dd>
+<dt><code>ALARM:4</code> in FluidNC</dt><dd>The contact of the tool setter is open. FluidNC sees it before the macro does, so there is no other message. Check its cable and that the button moves freely.</dd>
 <dt>The amber LED keeps blinking</dt><dd>Reset the controller or start a new change. It only covers errors found by this macro, not limit switches.</dd>
 <dt>Chips in the parked nuts</dt><dd>The mouths of the pockets stay open. Clean them before each job.</dd>
 </dl>

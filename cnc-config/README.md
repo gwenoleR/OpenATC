@@ -2,8 +2,10 @@
 
 One sequence for FluidNC and LinuxCNC. The number of pockets is a single setting (`pockets`).
 
-**Status: simulated only.** [tests/simulate.py](tests/simulate.py) replays the macros on a simple machine model written for this
-project, not on the real firmwares. Nothing has run on a machine yet. Start without a cutter, hand on the emergency stop.
+**Status: no real machine yet.** [tests/simulate.py](tests/simulate.py) replays the macros on a simple machine model written for this
+project. They also ran on the real code of FluidNC 4.1.1 and LinuxCNC 2.9.10, on a computer, with a virtual spindle, beam and button.
+That covers the reading of the file, the moves, the stops and the length offset. It says nothing about the mechanics, the tightening,
+the electrical noise or the speed of an ESP32. Start without a cutter, hand on the emergency stop.
 
 New here? The [setup guide](https://gwenoler.github.io/OpenATC/setup.html) on the website is shorter. This page is the full reference. For the parts and the assembly, see the
 [modular version guide](../docs/modular.md).
@@ -30,7 +32,8 @@ power-up, and the change after an interrupted one, pause until you confirm the t
 spindle declared empty, and the reverse, before any pocket is approached. It cannot tell tool 1 from tool 2: look at the number.
 In FluidNC, clear the alarm first, then send `M61`: a reset erases it. Never put `M61` in a startup macro.
 
-Any failed check stops the machine at safe height, spindle off. Tools numbered above `pockets` are changed by hand.
+Any failed check stops the machine at safe height, spindle off. If the tool setter contact is open, FluidNC stops by itself with alarm 4, before
+the message of the macro. Tools numbered above `pockets` are changed by hand.
 `T0` puts the tool away. With `sensor` at 0, the operator confirms each step.
 
 ## Z zero
@@ -49,6 +52,8 @@ A measured tool always has an offset of about -20 mm or lower. An offset of 0 th
   tool and asks before the program goes on.
 - It cannot see that a measured tool was swapped by hand (send `G49`, then measure again), nor a zero written in machine coordinates
   (`G10 L2`). Use `G10 L20`.
+- **Turn off the tool length offset (`G43 H`) in your post-processor.** LinuxCNC would replace the measured length with the one of its tool
+  table. FluidNC refuses `G43` and stops the program.
 
 To measure the tool already in the spindle: `M61 Qn`, then `$SD/Run=openatc_change.nc` in FluidNC, which skips `Tn M6` when tool n is already
 there, or `Tn M6` in LinuxCNC. FluidNC forgets the tool number and the offset at each reset, and stopping a program is a reset.
@@ -114,7 +119,7 @@ change, to end it. It covers the errors found by this macro, not the other alarm
 
 ## FluidNC
 
-Copy the file to the SD card. Example, to be adapted to your pins and spindle:
+Copy the file to the SD card. FluidNC refuses lines longer than 127 characters, comments included: keep yours short. Example, to be adapted to your pins and spindle:
 
 ```yaml
 probe:
@@ -163,6 +168,9 @@ Put the file in a folder of `SUBROUTINE_PATH`, wire the sensor to `motion.digita
 [RS274NGC]
 REMAP=M6 modalgroup=6 ngc=openatc_change
 ```
+
+The macro runs in exact path mode (`G61`): with the default `G64`, LinuxCNC rounds the corners and moves sideways before the Z is up. Your own
+path mode comes back at the end. After a stop, `G61` stays active: a program that starts with its own `G64` sets it again.
 
 ## License
 

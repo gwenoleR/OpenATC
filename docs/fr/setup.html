@@ -33,7 +33,7 @@
 </tbody></table></section>
 
 <section class="band doc" id="fluidnc"><h2>FluidNC</h2>
-<ol><li>Télécharge <a href="https://github.com/gwenoleR/OpenATC/raw/main/cnc-config/fluidnc/openatc_change.nc">openatc_change.nc</a> et remplis les réglages en haut du fichier.</li><li>Mets <code>configured</code> à 1 quand toutes les valeurs sont les tiennes.</li><li>Copie le fichier sur la carte SD.</li><li>Ajoute ceci à ta configuration, en l'adaptant à tes entrées-sorties et à ta broche.</li></ol>
+<ol><li>Télécharge <a href="https://github.com/gwenoleR/OpenATC/raw/main/cnc-config/fluidnc/openatc_change.nc">openatc_change.nc</a> et remplis les réglages en haut du fichier.</li><li>Mets <code>configured</code> à 1 quand toutes les valeurs sont les tiennes.</li><li>Copie le fichier sur la carte SD. FluidNC refuse les lignes de plus de 127 caractères : garde tes commentaires courts.</li><li>Ajoute ceci à ta configuration, en l'adaptant à tes entrées-sorties et à ta broche.</li></ol>
 <pre><code>probe:
   toolsetter_pin: gpio.36:high     # exemple. Contact vers GND, 1 kOhm vers 3,3 V : haut = ouvert = touché
                                    # Un palpeur Z à pince peut rester sur `pin` : l&#x27;un ou l&#x27;autre déclenche
@@ -114,6 +114,7 @@ REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
 <dl class="defs">
 <dt>Elle demande quel outil est dans la broche</dt><dd>Les contrôleurs l'oublient à la mise sous tension. Avec FluidNC, efface l'alarme, regarde l'outil, puis envoie <code>M61 Qn</code>, où n est son numéro, ou 0 pour une broche vide. Ne mets jamais <code>M61</code> dans une macro de démarrage.</dd>
 <dt>Faisceau coupé ou capteur éteint</dt><dd>Nettoie les fenêtres, puis vérifie l'alimentation du capteur. La poussière et un capteur en panne arrêtent tous deux la machine.</dd>
+<dt><code>ALARM:4</code> dans FluidNC</dt><dd>Le contact du palpeur est ouvert. FluidNC le voit avant la macro, donc il n'y a pas d'autre message. Vérifie son câble et que le bouton bouge librement.</dd>
 <dt>La LED orange continue de clignoter</dt><dd>Redémarre le contrôleur ou lance un nouveau changement. Elle ne signale que les erreurs vues par cette macro, pas les fins de course.</dd>
 <dt>Des copeaux dans les écrous rangés</dt><dd>L'ouverture des postes reste libre. Nettoie-les avant chaque usinage.</dd>
 </dl>
