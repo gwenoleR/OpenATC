@@ -5,7 +5,7 @@ const stage = document.getElementById('stage'), out = document.getElementById('c
 const less = document.getElementById('less'), more = document.getElementById('more'), pause = document.getElementById('pause'), caption = document.getElementById('caption');
 const PITCH = 100, MAX = 6, BEAM = 106, BEAM_Y = 13.5;
 const FR = document.documentElement.lang === 'fr';
-const MESHES = new URL('../viewer/parts.json?v=e916bd4d', document.currentScript.src);
+const MESHES = new URL('../viewer/parts.json?v=87ef5c54', document.currentScript.src);
 let wanted = 2;
 const label = () => {
   out.textContent = wanted + (FR ? ' poste' : ' pocket') + (wanted > 1 ? 's' : '');
@@ -46,14 +46,14 @@ const start = parts => {
   const mat = c => mats[c] = mats[c] || new THREE.MeshStandardMaterial({ color: c, roughness: .65, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
   const group = list => {
     const g = new THREE.Group();
-    for (const [id, colour, x = 0] of list) {
-      const m = new THREE.Mesh(geo[id].g, mat(colour)); m.position.x = x;
+    for (const [id, colour, x = 0, y = 0] of list) {
+      const m = new THREE.Mesh(geo[id].g, mat(colour)); m.position.set(x, y, 0);
       m.add(new THREE.LineSegments(geo[id].l, ink)); g.add(m); g[id] = m;
     }
     scene.add(g); return g;
   };
   const COVER = '#ffb878', FOOT = '#ff9540';
-  const head = group([['tete', FOOT], ['cTete', COVER], ['bouton', '#dfe6ea', -83], ['ecrouM16', '#dfe6ea', -83]]);
+  const head = group([['tete', COVER], ['bouchon', COVER, -100, -37.5], ['bouchon', COVER, -10, -37.5], ['bouchon', COVER, -60, 37.5], ['bouton', '#dfe6ea', -83], ['ecrouM16', '#dfe6ea', -83]]);
   const LIT = ['#2fe06a', '#ffb000', '#4aa0ff'], DARK = ['#1d5b34', '#5a4520', '#24466b'];
   const leds = LIT.map((c, i) => {
     const led = new THREE.Mesh(new THREE.SphereGeometry(2.5, 16, 10), new THREE.MeshBasicMaterial({ color: c }));
@@ -61,7 +61,7 @@ const start = parts => {
     led.glow = new THREE.Mesh(new THREE.SphereGeometry(5.5, 16, 10), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .4, depthWrite: false }));
     led.add(led.glow); return led;
   });
-  const cap = group([['embout', FOOT], ['cEmbout', COVER]]);
+  const cap = group([['embout', COVER], ['bouchon', COVER, 28, -37.5], ['bouchon', COVER, 28, 37.5]]);
   const pockets = Array.from({ length: MAX }, () => group([['embase', FOOT], ['cPoste', COVER], ['corpsBas', '#8fa3ad'], ['capotBas', '#d5dbdc'], ['corpsHaut', '#a9bac0'], ['porte', '#6fb7d6'], ['capotHaut', '#e9eded']]));
 
   // Simplified spindle and cutters. Spindle: z = 0 at the nose. Tool: z = 0 under the nut.

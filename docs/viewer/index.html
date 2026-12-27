@@ -59,7 +59,7 @@ const $=i=>document.getElementById(i), PITCH=100, BEAM=106, BY=13.5, SX=-83;
 // id, name, colour, vertical offset in the exploded view (mm)
 // The page is in English, or in French when its address ends with #fr
 const FR=location.hash==='#fr', PARTS=[
- ['capots','Dust covers (new)','#ffc08a',480],
+ ['capots','Pocket covers (new)','#ffc08a',480],
  ['embase','Interlocking bases (new)','#ff9540',0],
  ['bouts','Head and end cap (new)','#ffb066',0],
  ['capteur','Infrared sensor and beam','#ff4d4d',0],
@@ -75,7 +75,7 @@ const FR=location.hash==='#fr', PARTS=[
  ['porte','Nut holder','#6fb7d6',270],
  ['capotHaut','Body top cover','#e9eded',310],
  ['ecrou','ER20 nut','#3f7fb5',360]];
-const FR_PARTS={capots:'Capots anti-poussière (nouveau)',embase:"Embases qui s'emboîtent (nouveau)",bouts:'Tête et embout (nouveau)',capteur:'Capteur infrarouge et faisceau',palpeur:'Palpeur : bouton et son écrou',led:'Voyants',tpu:'Amortisseurs en TPU',corpsBas:'Corps bas',capotBas:'Capot bas',ressorts:'Ressorts',circlip:'Circlip',rondelle:'Rondelle',corpsHaut:'Corps haut',porte:'Porte-écrou',capotHaut:'Capot haut',ecrou:'Écrou ER20'};
+const FR_PARTS={capots:'Capots des postes (nouveau)',embase:"Embases qui s'emboîtent (nouveau)",bouts:'Tête et embout (nouveau)',capteur:'Capteur infrarouge et faisceau',palpeur:'Palpeur : bouton et son écrou',led:'Voyants',tpu:'Amortisseurs en TPU',corpsBas:'Corps bas',capotBas:'Capot bas',ressorts:'Ressorts',circlip:'Circlip',rondelle:'Rondelle',corpsHaut:'Corps haut',porte:'Porte-écrou',capotHaut:'Capot haut',ecrou:'Écrou ER20'};
 const FR_TEXT={back:'Retour à OpenATC modulaire',title:'OpenATC modulaire',sub:'Un seul bloc. Pièces nouvelles en orange, faisceau infrarouge en rouge',tn:'Postes',te:'Éclaté',cut:'Coupe',reset:'Vue de départ',top:'Dessus',front:'Face',alarm:'Simuler une alarme',info:'Chargement des pièces…',
  help:"Glisse pour tourner, molette ou pincement pour zoomer, clic droit ou deux doigts pour déplacer. Ressorts, capteur, voyants et faisceau sont simplifiés. Les vis ne sont pas dessinées. Modèle CAO, rien n'a encore été imprimé."};
 if(FR){document.documentElement.lang='fr';document.title='OpenATC modulaire 3D';$('back').href='../fr/index.html';$('lang').setAttribute('aria-label','Langue : français');$('code').textContent='FR';{const [en,fr]=document.querySelectorAll('.lang a');en.removeAttribute('aria-current');fr.setAttribute('aria-current','true')}$('c').setAttribute('aria-label','Assemblage 3D, glisse pour tourner');
@@ -111,7 +111,7 @@ const start=()=>{
    add(root,'capots',geo.cPoste.g,x,480*e,0,geo.cPoste.l);add(root,'ressorts',geo.s1,x,150*e); add(root,'ressorts',geo.s2,x,235*e);}
   const gap=e*(15*(n-1)+40), xl=x0-PITCH/2-gap, xr=x0+(n-.5)*PITCH+gap, xs=xl+SX, el=xl-64, er=xr+22.5;
   add(root,'bouts',geo.tete.g,xl,0,0,geo.tete.l); add(root,'bouts',geo.embout.g,xr,0,0,geo.embout.l);
-  add(root,'capots',geo.cTete.g,xl,250*e,0,geo.cTete.l);add(root,'capots',geo.cEmbout.g,xr,250*e,0,geo.cEmbout.l);
+  for(const [x,y] of [[xl-100,-37.5],[xl-10,-37.5],[xl-60,37.5],[xr+28,-37.5],[xr+28,37.5]])add(root,'bouts',geo.bouchon.g,x,60*e,0,geo.bouchon.l,y);
   for(const [k,id,up] of [['bouton','palpeur',90],['ecrouM16','palpeur',40]])add(root,id,geo[k].g,xs,up*e,0,geo[k].l);
   LEDS.forEach((c,i)=>{const x=xs+(i-1)*10; add(root,'led',geo.led,x,60*e,0,0,-20.5).material=glow[i]; add(root,'led',geo.spot,x,60*e,0,0,-20.5).material=glow[i]});
   add(root,'capteur',geo.eye,el+6.6-e*25,0,0,0,BY);add(root,'capteur',geo.eye,er-6.6+e*25,0,0,0,BY);
@@ -134,7 +134,7 @@ const start=()=>{
  $('alarm').addEventListener('click',ev=>{const o=!blink;ev.currentTarget.setAttribute('aria-pressed',o);clearInterval(blink);blink=0;
   if(o){let k=1;amber(true);blink=setInterval(()=>{k^=1;amber(k);draw()},250)}else amber(false);draw()});
  $('reset').addEventListener('click',home);$('top').addEventListener('click',()=>look(0,-.001,1));$('front').addEventListener('click',()=>look(0,-1,0));
- fetch('parts.json?v=e916bd4d').then(x=>{if(!x.ok)throw Error(x.status);return x.json()}).then(a=>{
+ fetch('parts.json?v=87ef5c54').then(x=>{if(!x.ok)throw Error(x.status);return x.json()}).then(a=>{
   for(const p of a){const g=new THREE.BufferGeometry(),l=new THREE.BufferGeometry();
    g.setAttribute('position',new THREE.BufferAttribute(mm(dec(p.v,Int16Array)),3));g.setAttribute('normal',new THREE.BufferAttribute(dec(p.n,Int8Array),3,true));g.setIndex(new THREE.BufferAttribute(dec(p.f,Uint16Array),1));
    l.setAttribute('position',new THREE.BufferAttribute(mm(dec(p.l,Int16Array)),3));geo[p.id]={g,l}}

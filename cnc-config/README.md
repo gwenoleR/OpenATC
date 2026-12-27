@@ -38,7 +38,7 @@ Any failed check stops the machine at safe height, spindle off. Tools numbered a
 - **Pockets:** with the bare spindle nose, find the centre of the first and of the last pocket (`p1_x/y`, `pn_x/y`). The others are
   placed between them, so dovetail play, plastic shrinkage and a slightly skewed row are taken up. After adding a pocket, measure the
   new last one: the macro stops if the two points do not fit the number of pockets (2 mm allowed per joint).
-- **Funnel:** `well_x/y` go from pocket 1 to the funnel of the head cover. The values given are for a row along +X with the head
+- **Funnel:** `well_x/y` go from pocket 1 to the funnel of the head. The values given are for a row along +X with the head
   on the left; turn both with the row. Check by hand that a tool goes down there without touching anything (cutters up to 20 mm).
 - **Beam:** put the bare nose over the beam (above a pocket, 13.5 mm beside the row axis), lower it slowly until the
   input changes: this Z is `z_beam`.
@@ -55,21 +55,20 @@ with 5 V: the range is given as about 50 cm, which covers 4 pockets on paper (46
 The beam runs 13.5 mm beside the pocket axis and 7 mm above the parked nuts. Parked collets (radius 10.5 mm) and shanks do not reach
 it, a nut on the spindle does. So **it does not see the cutter**: a missing cutter is found by the tool setter, a broken tip only shows as
 a length change. Dust on a window or a sensor without power reads as "cut" or "clear" for ever: both stop the machine.
-The sensors drop into the hollow posts from the top, their cables go down inside, then under the back edge to the left end.
+The sensors slide into the hollow posts from below, each one held up by a printed prop. Their cables go down beside the prop, then under the back edge to the left end.
 The head and the end cap are 114 mm high: `z_safe` must bring the longest cutter above them and above the button (115 mm).
 
 ## Covers
 
-One cover per pocket, one for the head, one for the end cap. They clip by hand on the feet and hide the table screws, the button and the
-cables. Adding a pocket adds one cover. Pull them straight up, with no tool in the spindle. Close the windows of the posts with clear
-tape before putting the covers on. Print the covers upside down, without supports. The mouth of the pockets stays open: chips can fall into the parked nuts. Clean them before each job.
+The head and the end cap are closed boxes: the button, the LEDs, the sensors and their wires are inside, and a plug closes each screw way.
+One cover per pocket clips by hand on its base and hides the table screws and the cable. Adding a pocket adds one cover. Pull it straight
+up, with no tool in the spindle. Close the windows of the posts with clear tape. Print everything upside down, without supports. The mouth of the pockets stays open: chips can fall into the parked nuts. Clean them before each job.
 
 ## Tool setter
 
 One stainless push button, 16 mm, flat head, momentary, with NO and NC snap contacts (about 3 mm of travel, 4 to 7 N). The cutter presses
-its head. No other part: it is held by its own M16 nut in the turret of the head.
+its head. No other part: it is held by its own M16 nut under the top of the head, tightened from below with the printed tube wrench.
 
-- Cut out the 0.3 mm skin left in the hole for printing.
 - Wire the **NC** contact (C and NC) to GND. A cut wire then reads as "touched" and stops the machine before the descent.
   Shielded cable, away from the spindle cable. Use a 1 kOhm pull-up to 3.3 V: these contacts do not like very small currents.
 - Only 1 to 2 mm remain after the contact opens. Keep the approach at 150 mm/min or less. If the contact stays stuck closed, the
@@ -80,7 +79,7 @@ its head. No other part: it is held by its own M16 nut in the turret of the head
 
 ## Status LEDs
 
-Three 5 mm LEDs in front of the button. They drop into the holder of the head from the top, their domes stick out of the cover. Each one closes
+Three 5 mm LEDs in front of the button. They go into the head from below, their domes stick out of the top. Each one closes
 its own hole, so no dust gets in; a drop of glue on the legs holds it.
 
 | LED | Meaning | Wiring |

@@ -34,7 +34,7 @@ the pocket. The original project gives about **8 Nm** at around 700 rpm with a 2
 - **One infrared beam for the whole row.** It checks that a tool was really dropped or picked up, and that the nut is fully screwed on.
 - **A tool setter in the head**, made of one 16 mm push button. It measures the tool length and finds a missing cutter.
 - **A funnel in the head**, where the macro checks that the spindle is really empty without hitting anything.
-- **Dust covers** that clip on and hide the cables. The mouths of the pockets stay open.
+- **Closed against dust:** the head and the end cap are one piece each and hold all the electronics, a cover clips on each pocket. The mouths of the pockets stay open.
 - **Three status LEDs:** power, change in progress (blinks after an error), button pressed.
 - **One macro for FluidNC and LinuxCNC**, with the number of pockets as a setting.
 
