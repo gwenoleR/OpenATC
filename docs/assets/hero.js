@@ -2,7 +2,7 @@
 // Uses the same meshes as the 3D viewer (viewer/parts.json).
 {
 const stage = document.getElementById('stage'), out = document.getElementById('count'), size = document.getElementById('size');
-const less = document.getElementById('less'), more = document.getElementById('more'), pause = document.getElementById('pause');
+const less = document.getElementById('less'), more = document.getElementById('more'), pause = document.getElementById('pause'), caption = document.getElementById('caption');
 const PITCH = 100, MAX = 6, BEAM = 106, BEAM_Y = 13.5;
 const FR = document.documentElement.lang === 'fr';
 const MESHES = new URL('../viewer/parts.json?v=e916bd4d', document.currentScript.src);
@@ -22,8 +22,8 @@ label();
 const start = parts => {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', FR ? 'Modèle 3D animé : la broche dépose un outil dans son poste, en prend un autre, puis le mesure sur le palpeur. Glisse sur le côté pour tourner.'
-    : 'Animated 3D model: the spindle leaves a tool in its pocket, picks up another one, then measures it on the tool setter. Drag sideways to turn it.');
+  canvas.setAttribute('aria-label', FR ? 'Modèle 3D animé : la broche vide est contrôlée au-dessus du trou de la tête, prend un outil, le mesure sur le palpeur, puis en prend un autre à la place. Glisse sur le côté pour tourner.'
+    : 'Animated 3D model: the empty spindle is checked above the hole in the head, picks up a tool, measures it on the tool setter, then swaps it for another one. Drag sideways to turn it.');
   const gl = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   gl.setPixelRatio(Math.min(devicePixelRatio, 2));
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 10, 6000);
@@ -97,13 +97,14 @@ const start = parts => {
   const beam = ray(1), shadow = ray(.15);
 
   // One tool change, in seconds. Same heights and same order as the macros, with shorter waits and slower rotations.
-  const SAFE = 175, BACK = 130, SETTER = -1.33;             // SETTER: position of the button, counted in pockets
-  const STOP1 = 4.45, FREE = 5.3, EMPTY = 7, CAUGHT = 10, STOP2 = 10.75, END = 17.4;
+  // From CHECK on: the check of a spindle declared empty, above the hole in the head. It then joins the change at READY.
+  const SAFE = 175, BACK = 130, SETTER = -1.33, HOLE = -.766, HOLE_Y = 24;   // SETTER, HOLE: positions on the head, counted in pockets
+  const STOP1 = 4.45, FREE = 5.3, EMPTY = 7, READY = 7.6, CAUGHT = 10, STOP2 = 10.75, END = 17.4, CHECK = 20, LOOK = 22.4, DONE = 25.4;
   const Z = [[2.1, SAFE], [2.7, 112], [3, 112], [3.5, 85.5], [4.3, 85.5], [STOP1, 74.5], [FREE, 99], [5.6, 112], [6.1, 112], [6.6, SAFE],
     [8, SAFE], [8.7, 99], [CAUGHT, 87.5], [10.6, 87.5], [STOP2, 76.5], [11.3, 76.5], [11.8, 112], [12.2, 112], [12.4, 122], [12.7, 122], [13.1, SAFE],
-    [14.4, SAFE], [15, 159], [15.3, 156], [15.6, 156], [15.8, 159], [16, 159], [16.3, 156], [16.6, 156], [17, SAFE]];
-  const Y = [[1.6, BACK], [2.1, 0], [6.6, 0], [EMPTY, BACK], [7.6, BACK], [8, 0], [13.1, 0], [13.5, BACK], [14, BACK], [14.4, 0], [17, 0], [END, BACK]];
-  const TURN = [[3.4, 0], [STOP1, 720], [FREE, 1480], [8.6, 1480], [CAUGHT, 400], [STOP2, -320], [10.85, -360]];
+    [14.4, SAFE], [15, 159], [15.3, 156], [15.6, 156], [15.8, 159], [16, 159], [16.3, 156], [16.6, 156], [17, SAFE], [21.8, SAFE], [LOOK, 112], [24, 112], [24.5, SAFE]];
+  const Y = [[1.6, BACK], [2.1, 0], [6.6, 0], [EMPTY, BACK], [7.6, BACK], [8, 0], [13.1, 0], [13.5, BACK], [14, BACK], [14.4, 0], [17, 0], [END, BACK], [21.3, BACK], [21.8, HOLE_Y], [24.5, HOLE_Y], [24.9, BACK]];
+  const TURN = [[3.4, 0], [STOP1, 720], [FREE, 1480], [8.6, 1480], [CAUGHT, 400], [STOP2, -320], [10.85, -360], [END, -360], [CHECK, 1480]];
   const smooth = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
   const track = (keys, t, ease = true) => {
     if (t <= keys[0][0]) return keys[0][1];
@@ -113,12 +114,13 @@ const start = parts => {
     }
     return keys[keys.length - 1][1];
   };
-  let from = 0, to = 1, time = 2.1;                          // tool being put away, tool being taken; starts above the first pocket
+  let from = 0, to = 0, time = LOOK;                         // tool being put away, tool being taken; starts with the check
+  let changes = 1, unload = false;                           // changes left before the tool is put away and the spindle checked again
   const change = t => ({
-    u: track([[.6, SETTER], [1.6, from], [EMPTY, from], [7.6, to], [13.5, to], [14, SETTER]], t),
+    u: t >= CHECK ? track([[20.8, from], [21.3, HOLE], [24.9, HOLE], [DONE, to]], t) : track([[.6, SETTER], [1.6, from], [EMPTY, from], [7.6, to], [13.5, to], [14, SETTER]], t),
     y: track(Y, t), z: track(Z, t), turn: track(TURN, t, false)
   });
-  const held = () => time < STOP1 ? from : time >= CAUGHT ? to : -1;
+  const held = () => time < STOP1 ? from : time >= CAUGHT && time < CHECK ? to : -1;
 
   // shown = position between two numbers of pockets: 2.4 is "adding the third, 40 % done"
   let shown = wanted, yaw = -.5, frame = 0, last = 0;
@@ -154,7 +156,14 @@ const start = parts => {
     beam(cut ? x + 6 : left, whole ? right : left); shadow(left, cut ? x - 6 : left);
     const press = phase === 'run' && u === SETTER && y === 0 ? Math.min(0, z - 158) : 0;
     head.bouton.position.z = press;
-    [true, time > .6 && time < 17, press < -.4].forEach((on, i) => { leds[i].material.color.set(on ? LIT[i] : DARK[i]); leds[i].glow.visible = on; });
+    [true, (time > .6 && time < 17) || time > 20.8, press < -.4].forEach((on, i) => { leds[i].material.color.set(on ? LIT[i] : DARK[i]); leds[i].glow.visible = on; });
+    const text = phase !== 'run' ? '' : time >= CHECK ? (FR
+      ? "La broche est-elle vide ? Le faisceau le vérifie au-dessus du trou, où une fraise oubliée ne toucherait rien."
+      : 'Is the spindle really empty? The beam checks it above the hole, where a forgotten cutter can go down without hitting anything.')
+      : time < EMPTY ? (FR ? `L'outil ${from + 1} retourne dans son poste.` : `Tool ${from + 1} goes back to its pocket.`)
+        : time < 13.1 ? (FR ? `La broche prend l'outil ${to + 1}.` : `The spindle picks up tool ${to + 1}.`)
+          : FR ? 'Le palpeur mesure la longueur de la fraise.' : 'The tool setter measures the length of the cutter.';
+    if (caption.textContent !== text) caption.textContent = text;
     // Closest distance at which every corner of the row and the nose of the raised spindle stay in the picture
     const x1 = left - 90, x2 = right + 45, mid = (x1 + x2) / 2, half = (x2 - x1) / 2, ZC = 90;
     const dir = new THREE.Vector3(Math.sin(yaw) * .9, -Math.cos(yaw) * .9, .43).normalize();
@@ -188,7 +197,7 @@ const start = parts => {
       if (shown === wanted) {
         const tool = held();
         if (tool >= 0 && tool < wanted) { from = tool; to = (tool + 1) % wanted; time = 0; }
-        else { to = to < wanted ? to : 0; from = to; time = EMPTY; }
+        else { to = to < wanted ? to : 0; from = to; time = time >= CHECK ? CHECK : EMPTY; }
         enter('return');
       }
     } else if (phase === 'return') {
@@ -198,7 +207,9 @@ const start = parts => {
       if (step === 1) phase = 'run';
     } else {
       if (playing) time += dt;
-      if (time >= END) { time -= END; from = to; to = (to + 1) % wanted; }
+      if (time >= DONE) { time = READY; changes = 1; }
+      else if (time >= END && time < CHECK) { time -= END; from = to; to = (to + 1) % wanted; unload = changes-- < 1; }
+      else if (unload && time >= EMPTY && time < CHECK) { time = CHECK; unload = false; }
       pose = change(time);
     }
   };
