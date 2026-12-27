@@ -60,7 +60,10 @@ user_outputs:                # seulement pour la LED orange, voir `lamp`
 <li>Pour la LED orange, relie une <code>motion.analog-out-NN</code> à un <code>pwmgen</code> à 2 Hz.</li>
 <li>Ajoute les outils à la table d'outils, puis redéfinis M6 :</li></ol>
 <pre><code>[RS274NGC]
-REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
+REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre>
+<h3>Essaie d'abord sur ton ordinateur</h3>
+<p>La <a href="https://github.com/gwenoleR/OpenATC/tree/main/simulation">simulation 3D</a> lance cette macro dans le vrai LinuxCNC, sur une machine qui n'existe qu'à l'écran. Regarde un changement complet, puis débranche le capteur ou laisse un écrou sur la broche pour voir la macro s'arrêter. Il te faut Docker, et tout s'affiche dans ton navigateur.</p>
+<a href="https://github.com/gwenoleR/OpenATC/tree/main/simulation"><img src="../assets/linuxcnc-3d.jpg" width="1600" height="877" loading="lazy" alt="LinuxCNC à droite, la machine simulée et son bloc à deux postes à gauche"></a></section>
 
 <section class="band doc" id="drive"><h2>Variateur de broche</h2>
 <p>Un changement d'outil utilise des vitesses qu'un variateur de broche ne voit jamais en usinage. Les chiffres ci-dessous sont calculés pour une broche de 24 000 tr/min à 400 Hz, commandée en 0-10 V. Aucun n'a été mesuré.</p>

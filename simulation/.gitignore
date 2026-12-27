@@ -1,0 +1,6 @@
+__pycache__/
+subs/
+openatc.var*
+test.ini
+test.log
+test.result

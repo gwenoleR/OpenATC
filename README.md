@@ -54,7 +54,7 @@ The mechanism inside each pocket is the original one, unchanged.
 
 - **In CAD:** the parts fit together without collision, with 1, 2 and 4 pockets.
 - **In simulation:** about 7,000 tool changes, faults included, on a [simulator written for this project](cnc-config/tests/simulate.py).
-- **On the real firmware code, without a machine:** FluidNC 4.1.1 and LinuxCNC 2.9.10 ran the macros on a computer, with a virtual spindle, beam and button: about 20 cases on each, most of them faults or refusals.
+- **On the real firmware code, without a machine:** FluidNC 4.1.1 and LinuxCNC 2.9.10 ran the macros on a computer, with a virtual spindle, beam and button: about 20 cases on each, most of them faults or refusals. You can watch it: [3D simulation in LinuxCNC](simulation).
 - **Not yet:** the fit of the printed dovetails, strength, tightening torque, sensor range, and repeatability of the tool setter.
 
 ## Build it
@@ -89,6 +89,7 @@ OpenATC/
 │  ├─ fluidnc/       modular macro (the source)
 │  ├─ linuxcnc/      modular macro (generated) and original macros
 │  └─ tests/         simulator, and script that generates the LinuxCNC macro
+├─ simulation/       3D machine in the real LinuxCNC, to watch the macro and test its stops
 ├─ docs/             modular guide, and the website served by GitHub Pages
 └─ media/            renders and animation
 ```
@@ -114,4 +115,4 @@ After a change to a part, a macro or a page of the website, run `python docs/mak
 
 ## License
 
-[MIT](LICENSE). Original design copyright 2025 [sn3ro](https://github.com/sn3ro/OpenATC). You are free to use, modify and redistribute it, including commercially.
+[MIT](LICENSE), except four files of [simulation](simulation/README.md#license) that rely on LinuxCNC and are under the GPL. Original design copyright 2025 [sn3ro](https://github.com/sn3ro/OpenATC). You are free to use, modify and redistribute it, including commercially.

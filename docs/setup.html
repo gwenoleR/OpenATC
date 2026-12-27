@@ -60,7 +60,10 @@ user_outputs:                # only for the amber LED, see `lamp`
 <li>For the amber LED, connect a <code>motion.analog-out-NN</code> to a <code>pwmgen</code> at 2 Hz.</li>
 <li>Add the tools to the tool table, then remap M6:</li></ol>
 <pre><code>[RS274NGC]
-REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
+REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre>
+<h3>Try it on your computer first</h3>
+<p>The <a href="https://github.com/gwenoleR/OpenATC/tree/main/simulation">3D simulation</a> runs this macro in the real LinuxCNC, on a machine that only exists on the screen. Watch a full change, then unplug the sensor or leave a nut on the spindle to see the macro stop. It needs Docker, and shows in your browser.</p>
+<a href="https://github.com/gwenoleR/OpenATC/tree/main/simulation"><img src="assets/linuxcnc-3d.jpg" width="1600" height="877" loading="lazy" alt="LinuxCNC on the right, the simulated machine and its two pocket block on the left"></a></section>
 
 <section class="band doc" id="drive"><h2>Spindle drive</h2>
 <p>A tool change uses speeds that a spindle drive (VFD) never sees in normal work. The figures below are calculated for a 24,000 rpm, 400 Hz spindle on a 0-10 V input. None of them has been measured.</p>
