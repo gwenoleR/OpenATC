@@ -134,7 +134,7 @@ const start=()=>{
  $('alarm').addEventListener('click',ev=>{const o=!blink;ev.currentTarget.setAttribute('aria-pressed',o);clearInterval(blink);blink=0;
   if(o){let k=1;amber(true);blink=setInterval(()=>{k^=1;amber(k);draw()},250)}else amber(false);draw()});
  $('reset').addEventListener('click',home);$('top').addEventListener('click',()=>look(0,-.001,1));$('front').addEventListener('click',()=>look(0,-1,0));
- fetch('parts.json?v=0fa69624').then(x=>{if(!x.ok)throw Error(x.status);return x.json()}).then(a=>{
+ fetch('parts.json?v=87ef5c54').then(x=>{if(!x.ok)throw Error(x.status);return x.json()}).then(a=>{
   for(const p of a){const g=new THREE.BufferGeometry(),l=new THREE.BufferGeometry();
    g.setAttribute('position',new THREE.BufferAttribute(mm(dec(p.v,Int16Array)),3));g.setAttribute('normal',new THREE.BufferAttribute(dec(p.n,Int8Array),3,true));g.setIndex(new THREE.BufferAttribute(dec(p.f,Uint16Array),1));
    l.setAttribute('position',new THREE.BufferAttribute(mm(dec(p.l,Int16Array)),3));geo[p.id]={g,l}}
