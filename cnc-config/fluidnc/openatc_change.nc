@@ -62,9 +62,6 @@
 #<sure> = 0
 #<at_row> = 0
 #<trigger> = 0
-o100 if [EXISTS[#<_oatc_ref_z>] EQ 0]
-#<_oatc_ref_z> = 9999
-o100 endif
 ; _oatc_done = 1 only when the last change went to its end since power-up
 o101 if [EXISTS[#<_oatc_done>] EQ 0]
 #<_oatc_done> = 0
@@ -106,6 +103,31 @@ o125 else
 #<lane> = [#<p1_x> + #<front>]
 o125 endif
 
+; ---------- 0. CAN THE Z ZERO BE TRUSTED? ----------
+; A tool measured by this macro always has a length offset of about -20 mm or lower, never 0. No offset = not measured,
+; or forgotten by a reset. A program run without its offset then stays too high instead of cutting too deep.
+; A Z zero set while there is no offset is wrong for every measured tool.
+#<unit> = 1
+o140 if [#<old_metric> EQ 0]
+#<unit> = 25.4
+o140 endif
+#<zero> = [[#[5203 + 20 * #5220] + #5213] * #<unit>]
+#<offset> = [[#<_abs_z> - #<_z>] * #<unit> - #<zero>]
+#<lost> = 0
+#<doubt> = 0
+o141 if [EXISTS[#<_oatc_zero>] EQ 0]
+#<_oatc_zero> = 99999
+o141 endif
+o142 if [[#<measure> EQ 1] AND [#<offset> GT -1]]
+o143 if [#<held> GT 0]
+#<lost> = 1
+o143 endif
+; Not the zero seen at the end of the last change: it was set since then, or the controller has just been switched on
+o144 if [[[#<zero> - #<_oatc_zero>] GT 0.005] OR [[#<_oatc_zero> - #<zero>] GT 0.005]]
+#<doubt> = 1
+o144 endif
+o142 endif
+
 ; FluidNC forgets the tool at each power-up or reset and reports -1
 o130 if [#<held> LT 0]
 #<_oatc_done> = 0
@@ -117,7 +139,18 @@ o131 alarm [3]
 G4 P0.1
 o130 endif
 
-o200 if [#<target> NE #<held>]
+; The Z zero was probably set with the tool in the spindle, before any measurement: the next tool would cut far too deep
+o150 if [[[#<lost> EQ 1] AND [#<doubt> EQ 1]] AND [[#<target> GT 0] AND [#<target> NE #<held>]]]
+o903 if [#<lamp> GE 0]
+M68 E#<lamp> Q50
+o903 endif
+(print,OpenATC STOP: tool #<held> was not measured so the Z zero is not safe. Send M61 Q#<held> then run this macro to measure it and set the Z zero again)
+o151 alarm [3]
+G4 P0.1
+o150 endif
+
+; Same tool, but no length: only measure it
+o200 if [[#<target> NE #<held>] OR [#<lost> EQ 1]]
 M5
 M9
 G21 G90
@@ -180,6 +213,7 @@ o225 endif
 #<sure> = 1
 o220 endif
 
+o201 if [#<target> NE #<held>]
 ; ---------- 2. PUT THE CURRENT TOOL AWAY ----------
 o300 if [#<held> GT 0]
 #<nut> = 1
@@ -371,6 +405,7 @@ o450 endif
 o410 endif
 o400 endif
 M61 Q#<target>
+o201 endif
 
 ; Leave the row through the free lane
 o460 if [#<at_row> EQ 1]
@@ -382,7 +417,8 @@ o461 endif
 o460 endif
 
 ; ---------- 4. TOOL LENGTH ----------
-; The first tool measured is the reference: set the work Z zero with it.
+; The offset is counted from a fixed height, not from the first tool: the Z zero stays right after a reset or a power-up,
+; once the machine is homed. If you change z_safe or move the tool setter, set the Z zero again.
 o500 if [#<target> EQ 0]
 G49
 o500 elseif [#<measure> EQ 1]
@@ -436,10 +472,7 @@ o915 endif
 o505 alarm [3]
 G4 P0.1
 o504 endif
-o510 if [#<_oatc_ref_z> EQ 9999]
-#<_oatc_ref_z> = #<trigger>
-o510 endif
-G43.1 Z[#<trigger> - #<_oatc_ref_z>]
+G43.1 Z[#<trigger> - #<z_safe> - 20]
 o511 if [#<along_x> EQ 1]
 G53 G0 Y#<lane>
 o511 else
@@ -460,6 +493,14 @@ o600 endif
 o620 if [#<old_absolute> EQ 0]
 G91
 o620 endif
+; Last chance before cutting
+o640 if [[#<doubt> EQ 1] AND [#<target> GT 0]]
+(print,OpenATC: tool #<target> is measured. Was the Z zero set with a measured tool? If not then stop the program and set it again. Resume if it was or if no program is running)
+M0
+o640 endif
+o641 if [[#<doubt> EQ 0] OR [#<target> GT 0]]
+#<_oatc_zero> = #<zero>
+o641 endif
 #<_oatc_done> = 1
 (print,OpenATC: tool #<target> ready)
 o200 endif

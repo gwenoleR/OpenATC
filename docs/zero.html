@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set the Z zero with OpenATC modular</title>
+<meta name="claude:search" content="How to set the Z zero with the OpenATC modular tool changer: once per board, with a tool the machine has measured, and what to do after a reset.">
+<meta name="description" content="How to set the Z zero with the OpenATC modular tool changer: once per board, with a tool the machine has measured, and what to do after a reset.">
+<meta name="viewport" content="width=device-width">
+<meta property="og:title" content="Set the Z zero with OpenATC modular">
+<meta property="og:description" content="How to set the Z zero with the OpenATC modular tool changer: once per board, with a tool the machine has measured, and what to do after a reset.">
+<link rel="alternate" hreflang="en" href="zero.html">
+<link rel="alternate" hreflang="fr" href="fr/zero.html">
+<link rel="icon" href="assets/icon.svg?v=260b71d6">
+<link rel="stylesheet" href="assets/site.css?v=3b034c12">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<div class="notice">CAD and simulation only. Nothing has been printed, wired or run on a machine yet.</div>
+<header class="nav"><div><a class="logo" href="index.html">OpenATC modular</a><nav aria-label="Site"><a href="build.html">Get started</a><a href="manual.html">Manual</a><a href="setup.html" aria-current=page>Set up</a><a href="viewer/index.html">3D view</a><a href="https://github.com/gwenoleR/OpenATC">GitHub</a></nav><details class="lang"><summary aria-label="Language: English"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>EN</summary><div><a href="zero.html" lang="en" hreflang="en" aria-current="true">English</a><a href="fr/zero.html" lang="fr" hreflang="fr">Français</a></div></details></div></header>
+<main id="main">
+
+<section class="band teal"><h1>Set the Z zero</h1><p>You set the Z zero on the board only once. At each change, the tool setter makes up for the length of the new tool.</p>
+<nav class="toc" aria-label="On this page"><a href="#every">For each board</a><a href="#rule">The rule to remember</a><a href="#reset">After a reset</a><a href="#stops">If the macro stops</a><a href="#check">Check</a></nav></section>
+
+<section class="band doc" id="every"><h2>For each board</h2>
+<div class="planbox"><svg class="plan" viewBox="0 0 960 372" role="img" aria-label="Three drawings: the Z zero is set on the board with tool 1, tool 2 is measured on the tool setter, then tool 2 reaches the same Z zero with the spindle higher"><path d="M20 300H940"/><rect x="116" y="106" width="68" height="44"/><path d="M126 150h48l-8 20h-32z" style="fill:#f2f5f5;stroke-width:2"/><path class="h" d="M141 170h18v66l-9 14l-9 -14z"/><text x="150" y="134">T1</text><rect x="50" y="250" width="200" height="50"/><text x="150" y="282">Board</text><path d="M30 250H270" style="stroke:#a34700;stroke-dasharray:7 5;stroke-width:2"/><text x="288" y="256" style="text-anchor:start;fill:#a34700">Z0</text><rect x="446" y="26" width="68" height="44"/><path d="M456 70h48l-8 20h-32z" style="fill:#f2f5f5;stroke-width:2"/><path class="h" d="M471 90h18v96l-9 14l-9 -14z"/><text x="480" y="54">T2</text><rect x="435" y="212" width="90" height="88"/><rect x="462" y="200" width="36" height="12" style="fill:#c9d5d4"/><text x="480" y="264">Setter</text><rect x="766" y="76" width="68" height="44"/><path d="M776 120h48l-8 20h-32z" style="fill:#f2f5f5;stroke-width:2"/><path class="h" d="M791 140h18v96l-9 14l-9 -14z"/><text x="800" y="104">T2</text><rect x="700" y="250" width="200" height="50"/><text x="800" y="282">Board</text><path d="M680 250H920" style="stroke:#a34700;stroke-dasharray:7 5;stroke-width:2"/><text x="934" y="256" style="fill:#a34700">Z0</text><text x="150" y="344">1. You set Z0 with T1</text><text x="480" y="344">2. The machine measures T2</text><text x="800" y="344">3. T2 finds the same Z0</text></svg></div>
+<ol><li>Home the machine, then send <code>T1 M6</code>, or the number of your first tool. The machine takes it and measures it.</li>
+<li>Set your Z zero on the board <strong>with this tool</strong>, with a sheet of paper or your loose probe. Use the zero button of your interface, or <code>G10 L20 P0 Z0</code> while touching the board.</li>
+<li>Start the program. There is nothing to redo at the next changes.</li></ol>
+<p>For another board, set only the Z again, with any tool the machine has already taken and measured.</p>
+</section>
+
+<section class="band doc" id="rule"><h2>The rule to remember</h2>
+<div class="warn"><p><strong>Never set your Z with a cutter mounted by hand and not measured.</strong> The machine does not know its length: the next tool would go too deep, by several centimetres.</p></div>
+<p>The macro watches for this. It refuses to change the tool, or asks you before it lets the program cut. It cannot see that you swapped a measured tool for another cutter by hand. In that case, send <code>G49</code>, then have it measured as after a reset.</p>
+<p>A tool that is not in the row, such as <code>T9</code>, is fine: the macro asks you to mount it, then measures it.</p>
+</section>
+
+<section class="band doc" id="reset"><h2>After a reset</h2>
+<p>The zero is kept, but the length of the tool in the spindle may be lost. In FluidNC, it is lost each time a program is stopped, at each reset and at each power cut. While it is missing, the tool stays too high and cuts air instead of plunging.</p>
+<ol><li>Clear the alarm and home the machine again.</li>
+<li>Look at the tool in the spindle and send its number, for example <code>M61 Q1</code>, or <code>M61 Q0</code> if it is empty.</li>
+<li>If there is a tool, have it measured. In FluidNC, run <code>$SD/Run=openatc_change.nc</code>: a plain <code>T1 M6</code> would be ignored, since tool 1 is already there. In LinuxCNC, send <code>T1 M6</code>.</li>
+<li>The macro asks if the Z was set with a measured tool. Resume, then set your Z again if you have a doubt.</li></ol>
+<p>Your zero stays right as long as the board has not moved. Set it again if you change <code>z_safe</code> or move the tool setter.</p>
+</section>
+
+<section class="band doc" id="stops"><h2>If the macro stops</h2>
+<dl class="defs">
+<dt><code>tool #1 was not measured so the Z zero is not safe</code></dt><dd>You asked for another tool while the one in the spindle was not measured. Nothing has moved. Clear the alarm, send <code>M61 Q1</code>, have the tool measured as above, then set your Z again.</dd>
+<dt><code>Was the Z zero set with a measured tool?</code></dt><dd>The tool is measured, but your Z may be older. Resume if you had set it with a measured tool, or if no program is running. If not, stop the program and set your Z again. It asks once after each power-up.</dd>
+</dl>
+</section>
+
+<section class="band doc" id="check"><h2>Check before you cut</h2>
+<p>The first time, try it by hand. Set your Z with T1, take T2, then send <code>G90 G0 Z20</code>. Measure with a ruler: the tip must be 20 mm above the board. Do it with each tool.</p>
+<p>Beware of probing macros that write the zero in machine coordinates, with <code>G10 L2</code>: they ignore the tool length. Use <code>G10 L20</code>.</p>
+<p>This was checked on our own simulator and in the FluidNC source code, not yet on a machine. <a href="setup.html">Back to the settings</a>.</p>
+</section>
+
+</main>
+<footer><div>
+<p>OpenATC is an original design by <a href="https://github.com/sn3ro/OpenATC">sn3ro</a>. This is a modular fork of it.</p>
+<p><a href="https://github.com/gwenoleR/OpenATC/blob/main/LICENSE">MIT License</a>, copyright 2025 sn3ro. You build and use it at your own risk.</p>
+</div></footer>
+<script src="assets/site.js?v=e07ec8e4"></script>
+</body>
+</html>

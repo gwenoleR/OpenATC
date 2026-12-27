@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Régler le Z avec OpenATC modulaire</title>
+<meta name="claude:search" content="Comment faire le zéro Z avec le changeur d'outil OpenATC modulaire : une seule fois par planche, avec un outil mesuré par la machine, et que faire après un redémarrage.">
+<meta name="description" content="Comment faire le zéro Z avec le changeur d'outil OpenATC modulaire : une seule fois par planche, avec un outil mesuré par la machine, et que faire après un redémarrage.">
+<meta name="viewport" content="width=device-width">
+<meta property="og:title" content="Régler le Z avec OpenATC modulaire">
+<meta property="og:description" content="Comment faire le zéro Z avec le changeur d'outil OpenATC modulaire : une seule fois par planche, avec un outil mesuré par la machine, et que faire après un redémarrage.">
+<link rel="alternate" hreflang="en" href="../zero.html">
+<link rel="alternate" hreflang="fr" href="zero.html">
+<link rel="icon" href="../assets/icon.svg?v=260b71d6">
+<link rel="stylesheet" href="../assets/site.css?v=3b034c12">
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="notice">CAO et simulation seulement. Rien n'a encore été imprimé, câblé ni essayé sur une machine.</div>
+<header class="nav"><div><a class="logo" href="index.html">OpenATC modulaire</a><nav aria-label="Site"><a href="build.html">Démarrer</a><a href="manual.html">Manuel</a><a href="setup.html" aria-current=page>Réglages</a><a href="../viewer/index.html#fr">Vue 3D</a><a href="https://github.com/gwenoleR/OpenATC">GitHub</a></nav><details class="lang"><summary aria-label="Langue : français"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="8"/><ellipse cx="10" cy="10" rx="3.6" ry="8"/><path d="M2 10h16"/></svg>FR</summary><div><a href="../zero.html" lang="en" hreflang="en">English</a><a href="zero.html" lang="fr" hreflang="fr" aria-current="true">Français</a></div></details></div></header>
+<main id="main">
+
+<section class="band teal"><h1>Régler le Z</h1><p>Tu fais ton zéro Z sur la planche une seule fois. À chaque changement, le palpeur compense la longueur du nouvel outil.</p>
+<nav class="toc" aria-label="Sur cette page"><a href="#every">À chaque planche</a><a href="#rule">La règle à retenir</a><a href="#reset">Après un redémarrage</a><a href="#stops">Si la macro s'arrête</a><a href="#check">Vérifier</a></nav></section>
+
+<section class="band doc" id="every"><h2>À chaque planche</h2>
+<div class="planbox"><svg class="plan" viewBox="0 0 960 372" role="img" aria-label="Trois dessins : le zéro Z est fait sur la planche avec l'outil 1, l'outil 2 est mesuré sur le palpeur, puis l'outil 2 retrouve le même zéro avec la broche plus haute"><path d="M20 300H940"/><rect x="116" y="106" width="68" height="44"/><path d="M126 150h48l-8 20h-32z" style="fill:#f2f5f5;stroke-width:2"/><path class="h" d="M141 170h18v66l-9 14l-9 -14z"/><text x="150" y="134">T1</text><rect x="50" y="250" width="200" height="50"/><text x="150" y="282">Planche</text><path d="M30 250H270" style="stroke:#a34700;stroke-dasharray:7 5;stroke-width:2"/><text x="288" y="256" style="text-anchor:start;fill:#a34700">Z0</text><rect x="446" y="26" width="68" height="44"/><path d="M456 70h48l-8 20h-32z" style="fill:#f2f5f5;stroke-width:2"/><path class="h" d="M471 90h18v96l-9 14l-9 -14z"/><text x="480" y="54">T2</text><rect x="435" y="212" width="90" height="88"/><rect x="462" y="200" width="36" height="12" style="fill:#c9d5d4"/><text x="480" y="264">Palpeur</text><rect x="766" y="76" width="68" height="44"/><path d="M776 120h48l-8 20h-32z" style="fill:#f2f5f5;stroke-width:2"/><path class="h" d="M791 140h18v96l-9 14l-9 -14z"/><text x="800" y="104">T2</text><rect x="700" y="250" width="200" height="50"/><text x="800" y="282">Planche</text><path d="M680 250H920" style="stroke:#a34700;stroke-dasharray:7 5;stroke-width:2"/><text x="934" y="256" style="fill:#a34700">Z0</text><text x="150" y="344">1. Tu fais le Z0 avec T1</text><text x="480" y="344">2. La machine mesure T2</text><text x="800" y="344">3. T2 retrouve le même Z0</text></svg></div>
+<ol><li>Fais la prise d'origine de la machine, puis envoie <code>T1 M6</code>, ou le numéro de ton premier outil. La machine le prend et le mesure.</li>
+<li>Fais ton zéro Z sur la planche <strong>avec cet outil</strong>, à la feuille ou avec ton palpeur mobile. Valide avec le bouton de zéro de ton interface, ou <code>G10 L20 P0 Z0</code> en touchant la planche.</li>
+<li>Lance le programme. Aux changements suivants, tu ne refais rien.</li></ol>
+<p>Pour une autre planche, refais seulement le Z, avec n'importe quel outil déjà pris et mesuré par la machine.</p>
+</section>
+
+<section class="band doc" id="rule"><h2>La règle à retenir</h2>
+<div class="warn"><p><strong>Ne fais jamais ton Z avec une fraise montée à la main et non mesurée.</strong> La machine ne connaît pas sa longueur : l'outil suivant descendrait trop bas, de plusieurs centimètres.</p></div>
+<p>La macro surveille ce cas. Elle refuse de changer d'outil, ou elle te pose la question avant de laisser couper. Elle ne peut pas voir que tu as remplacé à la main un outil déjà mesuré par une autre fraise. Dans ce cas, envoie <code>G49</code>, puis fais-la mesurer comme après un redémarrage.</p>
+<p>Un outil hors du râtelier, comme <code>T9</code>, ne pose pas de problème : la macro te demande de le monter, puis elle le mesure.</p>
+</section>
+
+<section class="band doc" id="reset"><h2>Après un redémarrage</h2>
+<p>Le zéro reste enregistré, mais la longueur de l'outil en place peut être perdue. Avec FluidNC, elle l'est à chaque arrêt de programme, remise à zéro ou coupure de courant. Tant qu'elle manque, l'outil reste trop haut et coupe dans le vide, au lieu de plonger.</p>
+<ol><li>Efface l'alarme et refais la prise d'origine de la machine.</li>
+<li>Regarde l'outil dans la broche et envoie son numéro, par exemple <code>M61 Q1</code>, ou <code>M61 Q0</code> si elle est vide.</li>
+<li>S'il y a un outil, fais-le mesurer. Avec FluidNC, lance <code>$SD/Run=openatc_change.nc</code> : un simple <code>T1 M6</code> serait ignoré, puisque l'outil 1 est déjà en place. Avec LinuxCNC, envoie <code>T1 M6</code>.</li>
+<li>La macro demande si le Z a été fait avec un outil mesuré. Reprends, puis refais ton Z si tu as un doute.</li></ol>
+<p>Ton zéro reste bon tant que la planche n'a pas bougé. Refais-le si tu changes <code>z_safe</code> ou si tu déplaces le palpeur.</p>
+</section>
+
+<section class="band doc" id="stops"><h2>Si la macro s'arrête</h2>
+<dl class="defs">
+<dt><code>tool #1 was not measured so the Z zero is not safe</code></dt><dd>Tu demandes un autre outil alors que celui en place n'a pas été mesuré. Elle n'a rien bougé. Efface l'alarme, envoie <code>M61 Q1</code>, fais mesurer l'outil comme ci-dessus, puis refais ton Z.</dd>
+<dt><code>Was the Z zero set with a measured tool?</code></dt><dd>L'outil est mesuré, mais ton Z est peut-être plus ancien. Reprends si tu l'avais fait avec un outil mesuré, ou si aucun programme ne tourne. Sinon, arrête le programme et refais ton Z. Elle le demande une fois après chaque mise sous tension.</dd>
+</dl>
+</section>
+
+<section class="band doc" id="check"><h2>Vérifier avant de couper</h2>
+<p>La première fois, fais l'essai à la main. Pose ton Z avec T1, prends T2, puis envoie <code>G90 G0 Z20</code>. Mesure au réglet : la pointe doit être à 20 mm au-dessus de la planche. Refais-le avec chaque outil.</p>
+<p>Attention aux macros de palpage qui écrivent le zéro en coordonnées machine, avec <code>G10 L2</code> : elles ignorent la longueur de l'outil. Utilise <code>G10 L20</code>.</p>
+<p>Ce comportement est vérifié sur un simulateur maison et dans le code de FluidNC, pas encore sur une machine. <a href="setup.html">Retour aux réglages</a>.</p>
+</section>
+
+</main>
+<footer><div>
+<p>OpenATC est une création de <a href="https://github.com/sn3ro/OpenATC">sn3ro</a>. Ceci en est un fork modulaire.</p>
+<p><a href="https://github.com/gwenoleR/OpenATC/blob/main/LICENSE">Licence MIT</a>, copyright 2025 sn3ro. Tu le fabriques et l'utilises à tes risques.</p>
+</div></footer>
+<script src="../assets/site.js?v=e07ec8e4"></script>
+</body>
+</html>

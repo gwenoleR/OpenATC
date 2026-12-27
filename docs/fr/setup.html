@@ -20,7 +20,7 @@
 <main id="main">
 
 <section class="band teal"><h1>Le régler</h1><p>Une même macro fait le changement sur les deux contrôleurs. Le nombre de postes est un simple réglage.</p>
-<nav class="toc" aria-label="Sur cette page"><a href="#wiring">Câblage</a><a href="#fluidnc">FluidNC</a><a href="#linuxcnc">LinuxCNC</a><a href="#calibrate">Calibrer</a><a href="#test">Premiers essais</a><a href="#sequence">Ce que fait la macro</a><a href="#stops">Si elle s'arrête</a></nav></section>
+<nav class="toc" aria-label="Sur cette page"><a href="#wiring">Câblage</a><a href="#fluidnc">FluidNC</a><a href="#linuxcnc">LinuxCNC</a><a href="#calibrate">Calibrer</a><a href="#test">Premiers essais</a><a href="#sequence">Ce que fait la macro</a><a href="#stops">Si elle s'arrête</a><a href="zero.html">Régler le Z</a></nav></section>
 
 <section class="band doc" id="wiring"><h2>Câblage</h2>
 <table class="stack"><thead><tr><th>Élément</th><th>À relier à</th><th>Remarques</th></tr></thead><tbody>
@@ -77,6 +77,7 @@ REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
 <ol style="margin-top:1.2em"><li>Coupe le faisceau avec la main et appuie sur le bouton. Regarde les deux entrées changer.</li>
 <li>Fais des changements sans fraise, et ajuste les vitesses dans les réglages jusqu'à ce que l'écrou se bloque et se libère à chaque fois.</li>
 <li>Mesure la même fraise 20 fois, en tournant la broche à la main entre deux mesures. Un écart de plus de 0,05 mm veut dire que le bouton est mal guidé.</li></ol>
+<p>Avant la première coupe, lis <a href="zero.html">comment régler le Z</a>.</p>
 <p>Ensuite, <a href="https://github.com/gwenoleR/OpenATC/issues">raconte-nous ce qui s'est passé</a>, en bien ou en mal.</p></section>
 
 <section class="band doc" id="sequence"><h2>Ce que fait la macro</h2><ol>
@@ -84,7 +85,7 @@ REMAP=M6 modalgroup=6 ngc=openatc_change</code></pre></section>
 <li>Elle vérifie que le faisceau passe, puis que la broche est chargée ou vide, comme le dit le numéro d'outil.</li>
 <li>Elle range l'outil et vérifie que l'écrou est parti, avec un second essai si besoin.</li>
 <li>Elle prend le nouvel outil et vérifie que l'écrou est là et vissé à fond.</li>
-<li>Elle mesure deux fois la longueur, lentement. Les deux mesures doivent être égales à 0,1 mm près. Le premier outil mesuré sert de référence.</li></ol>
+<li>Elle mesure deux fois la longueur, lentement. Les deux mesures doivent être égales à 0,1 mm près. Ton <a href="zero.html">zéro Z</a> reste ensuite bon pour tous les outils.</li></ol>
 <p>Les outils dont le numéro dépasse le nombre de postes se changent à la main. <code>T0</code> range l'outil.</p></section>
 
 <section class="band doc" id="stops"><h2>Si elle s'arrête</h2>

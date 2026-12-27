@@ -21,7 +21,7 @@ The other files in `linuxcnc/` are the original OpenATC macros. The new one repl
 3. Puts the tool away, rises 6 mm above the beam and checks that the nut is gone (one retry). No sideways move.
 4. Takes the new tool, rises to the same height and checks that the nut is there, then 10 mm higher that the beam is clear again:
    a nut caught on a thread hangs lower and still cuts it.
-5. Checks that the tool setter contact is closed, then measures the tool length. The first tool measured is the reference.
+5. Checks that the tool setter contact is closed, then measures the tool length (see [Z zero](#z-zero)).
    No cutter in the nut: the setter is never reached and the machine stops.
 
 **Which tool is in the spindle?** Controllers forget it at power-up. FluidNC then reports an unknown tool: the macro stops
@@ -32,6 +32,27 @@ In FluidNC, clear the alarm first, then send `M61`: a reset erases it. Never put
 
 Any failed check stops the machine at safe height, spindle off. Tools numbered above `pockets` are changed by hand.
 `T0` puts the tool away. With `sensor` at 0, the operator confirms each step.
+
+## Z zero
+
+Short version with a drawing: [Set the Z zero](https://gwenoler.github.io/OpenATC/zero.html).
+
+Take a tool with `Tn M6`, set the Z zero with it, start the program. The offset applied by the macro (`G43.1`) is counted from a fixed
+height, `z_safe` + 20 mm, not from the first tool. So any measured tool can set the zero, and a zero stored by the controller stays right
+after a reset or a power-up, once the machine is homed. Set it again after a change of `z_safe` or of the tool setter.
+
+A measured tool always has an offset of about -20 mm or lower. An offset of 0 therefore means "not measured, or forgotten":
+
+- **A program that runs without its offset stays too high**, by 20 mm or more, instead of cutting too deep.
+- **A zero set without an offset is wrong for every measured tool**, and those would go too deep. The macro compares the active zero with the one
+  it saw at the end of the last change. If it is new, or after a power-up, it stops before leaving an unmeasured tool, or measures the new
+  tool and asks before the program goes on.
+- It cannot see that a measured tool was swapped by hand (send `G49`, then measure again), nor a zero written in machine coordinates
+  (`G10 L2`). Use `G10 L20`.
+
+To measure the tool already in the spindle: `M61 Qn`, then `$SD/Run=openatc_change.nc` in FluidNC, which skips `Tn M6` when tool n is already
+there, or `Tn M6` in LinuxCNC. FluidNC forgets the tool number and the offset at each reset, and stopping a program is a reset.
+With `measure` at 0, none of this applies: set the zero after each change.
 
 ## Calibration
 
